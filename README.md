@@ -12,6 +12,7 @@ A high-performance, reactive Feature Management platform designed for modern mic
 - **Modern Dashboard**: Premium glassmorphism UI built with Vue.js 3 and Vite.
 - **Audit History**: Full visibility into promotion timelines and status changes.
 - **Optimistic Concurrency**: ETag-based versioning for safe updates.
+- **MCP Server**: Model Context Protocol server (Streamable HTTP) exposing features and environments as MCP tools for AI assistants.
 
 ## 📁 Monorepo Structure
 
@@ -25,7 +26,7 @@ A high-performance, reactive Feature Management platform designed for modern mic
 
 ## 🛠 Tech Stack
 
-- **Backend**: Java 25, Spring Boot 4.0.5, Project Reactor (WebFlux).
+- **Backend**: Java 25, Spring Boot 4.2.0, Project Reactor (WebFlux).
 - **Database**: PostgreSQL with R2DBC.
 - **Frontend**: Vue.js 3, Vite, Tailwind CSS.
 - **Infrastructure**: Docker, Nginx.
@@ -53,6 +54,7 @@ Explore the full documentation in the `/docs` directory:
 - [API Reference](docs/api/overview.md)
 - [Java SDK Guide](docs/sdk/java/usage.md)
 - [Dashboard Setup](docs/dashboard/setup.md)
+- [MCP Server Guide](docs/mcp/guide.md)
 
 ---
 *Built with ❤️ for scalable software delivery.*

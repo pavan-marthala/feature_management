@@ -6,7 +6,7 @@ A high-performance, reactive Feature Management platform designed for modern mic
 
 ## Backend Stack
 - **Language**: Java 25
-- **Framework**: Spring Boot 4.0.5
+- **Framework**: Spring Boot 4.2.0
 - **Runtime**: Project Reactor (WebFlux)
 - **Database Access**: Spring Data R2DBC
 - **Code Generation**: Lombok, MapStruct, OpenAPI Generator

@@ -98,24 +98,4 @@ public class EnvironmentMcpAdapter {
         log.debug("Removing owner {} from environment {} inside MCP adapter", owner, envId);
         return environmentService.removeOwnerFromEnvironment(envId, owner);
     }
-
-    @McpTool(
-            name = "update_environment_by_id",
-            description = "Update an existing environment's details by its unique UUID"
-    )
-    public Mono<Void> updateEnvironment(
-            @McpToolParam(description = "UUID of the environment to update") UUID id,
-            @McpToolParam(description = "Updated environment details") EnvironmentRequest request) {
-        log.debug("Updating environment {} inside MCP adapter", id);
-        return environmentService.updateEnvironment(id, request);
-    }
-
-    @McpTool(
-            name = "delete_environment_by_id",
-            description = "Delete an environment by its unique UUID"
-    )
-    public Mono<Void> deleteEnvironment(@McpToolParam(description = "UUID of the environment to delete") UUID id) {
-        log.debug("Deleting environment {} inside MCP adapter", id);
-        return environmentService.deleteById(id);
-    }
 }
