@@ -33,7 +33,7 @@ defineEmits(['close'])
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   z-index: 200;
   display: flex;
@@ -44,16 +44,16 @@ defineEmits(['close'])
   width: 100%;
   max-width: 450px;
   height: 100%;
-  background: var(--bg-secondary);
-  border-left: 1px solid var(--glass-border);
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+  background: var(--surf);
+  border-left: 1px solid var(--bd);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
 }
 
 .drawer__header {
   padding: 1.5rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--bd);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -62,13 +62,13 @@ defineEmits(['close'])
 .drawer__title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .drawer__close {
   background: transparent;
   border: none;
-  color: var(--text-secondary);
+  color: var(--tx2);
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -76,8 +76,8 @@ defineEmits(['close'])
 }
 
 .drawer__close:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .drawer__content {

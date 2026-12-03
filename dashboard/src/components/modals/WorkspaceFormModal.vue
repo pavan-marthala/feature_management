@@ -93,23 +93,24 @@ async function handleSubmit() {
 .form-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .form-input {
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  color: var(--text-primary);
+  border: 1px solid var(--bd2);
+  background: var(--field);
+  color: var(--tx);
   font-size: 0.9rem;
   font-family: inherit;
   transition: border-color var(--transition-fast);
-  outline: none;
 }
 
 .form-input:focus {
-  border-color: var(--accent-cyan);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .form-textarea {
@@ -133,30 +134,33 @@ async function handleSubmit() {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--primary:disabled {
-  opacity: 0.5;
+  background: var(--bd);
+  color: var(--tx3);
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 </style>

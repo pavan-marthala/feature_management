@@ -397,7 +397,7 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .features-page__subtitle {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.875rem;
   margin-top: 4px;
 }
@@ -424,7 +424,7 @@ function handleEnvironmentChange(event: Event) {
 .filter-select__icon {
   position: absolute;
   left: 10px;
-  color: var(--text-muted);
+  color: var(--tx3);
   pointer-events: none;
   z-index: 1;
 }
@@ -433,10 +433,10 @@ function handleEnvironmentChange(event: Event) {
   appearance: none;
   height: 40px;
   padding: 0 32px 0 34px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.85rem;
   font-family: inherit;
   cursor: pointer;
@@ -447,13 +447,14 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .filter-select__input:focus {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .filter-select__input option {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  background: var(--surf);
+  color: var(--tx);
 }
 
 /* Table & Cards Toggle */
@@ -486,17 +487,18 @@ function handleEnvironmentChange(event: Event) {
   padding: 14px 16px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
+  background: var(--bg);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--bd);
   white-space: nowrap;
 }
 
 .features-table__table td {
   padding: 14px 16px;
   font-size: 0.875rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--bd);
   vertical-align: middle;
 }
 
@@ -506,24 +508,21 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .features-table__row:hover {
-  background: var(--glass-bg-hover);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-border-hover),
-    0 4px 12px rgba(0, 0, 0, 0.1);
+  background: var(--pribg);
 }
 
 .feature-name {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tx);
   transition: color var(--transition-fast);
 }
 
 .features-table__row:hover .feature-name {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
 .feature-desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   max-width: 200px;
   overflow: hidden;
@@ -546,20 +545,20 @@ function handleEnvironmentChange(event: Event) {
   height: 32px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--tx3);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .action-btn:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .action-btn--danger:hover {
-  color: var(--accent-rose);
-  background: rgba(251, 113, 133, 0.1);
+  color: var(--dtx);
+  background: var(--dbg);
 }
 
 /* Responsive Cards (Mobile Features) */
@@ -579,12 +578,12 @@ function handleEnvironmentChange(event: Event) {
 .feature-card__name {
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tx);
   word-break: break-all;
 }
 
 .feature-card__desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
   line-height: 1.4;
 }
@@ -599,7 +598,7 @@ function handleEnvironmentChange(event: Event) {
 .feature-card__footer {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
   display: flex;
   justify-content: flex-end;
 }
@@ -627,7 +626,7 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .empty-state__icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-bottom: 10px;
 }
 
@@ -637,7 +636,7 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .empty-state__card p {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -658,35 +657,36 @@ function handleEnvironmentChange(event: Event) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--ghost {
   background: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--glass-border);
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--danger {
-  background: rgba(251, 113, 133, 0.1);
-  color: var(--accent-rose);
-  border: 1px solid rgba(251, 113, 133, 0.2);
+  background: var(--dbg);
+  color: var(--dtx);
+  border: 1px solid var(--dbg);
 }
 
 .btn--danger:hover {
-  background: rgba(251, 113, 133, 0.25);
+  filter: brightness(0.95);
 }
 
 .btn--sm {
@@ -725,7 +725,7 @@ function handleEnvironmentChange(event: Event) {
 .features-table__row--propagating {
   opacity: 0.6;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.02) !important;
+  background: var(--bg) !important;
 }
 
 .feature-card--propagating {
@@ -738,8 +738,8 @@ function handleEnvironmentChange(event: Event) {
   width: 14px;
   height: 14px;
   margin-right: 6px;
-  border: 2px solid rgba(34, 211, 238, 0.2);
-  border-top-color: var(--accent-cyan);
+  border: 2px solid var(--bd);
+  border-top-color: var(--pri);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   vertical-align: middle;
@@ -753,7 +753,7 @@ function handleEnvironmentChange(event: Event) {
 
 .propagating-text {
   font-size: 0.75rem;
-  color: var(--accent-cyan);
+  color: var(--pritx);
   font-style: italic;
 }
 </style>

@@ -78,26 +78,26 @@ function toggle() {
 .toggle__track {
   position: relative;
   border-radius: var(--radius-full);
-  background: var(--bg-tertiary);
+  background: var(--off);
   transition: all var(--transition-normal);
   display: flex;
   align-items: center;
 }
 
 .toggle--active .toggle__track {
-  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+  background: var(--on);
+  box-shadow: none;
 }
 
 .toggle__thumb {
   position: absolute;
-  background: white;
+  background: var(--on-pri);
   border-radius: 50%;
   transition: all var(--transition-normal);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Sizes */
@@ -145,7 +145,7 @@ function toggle() {
   width: 12px;
   height: 12px;
   animation: spin 0.8s linear infinite;
-  color: var(--accent-indigo);
+  color: var(--pri);
 }
 
 @keyframes spin {

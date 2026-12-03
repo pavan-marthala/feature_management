@@ -153,33 +153,34 @@ function removeOwner(idx: number) {
 .form-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tx2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .form-input {
   padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.875rem;
   font-family: inherit;
   transition: all var(--transition-fast);
 }
 
 .form-input:focus {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
-  outline: none;
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
-.form-input--error { border-color: var(--accent-rose); }
-.form-input::placeholder { color: var(--text-muted); }
+.form-input--error { border-color: var(--dtx); }
+.form-input::placeholder { color: var(--tx3); }
 .form-textarea { resize: vertical; min-height: 80px; }
-.form-error { font-size: 0.75rem; color: var(--accent-rose); }
-.form-hint { font-size: 0.75rem; color: var(--text-muted); }
+.form-error { font-size: 0.75rem; color: var(--dtx); }
+.form-hint { font-size: 0.75rem; color: var(--tx3); }
 
 .owners-input {
   display: flex;
@@ -200,8 +201,8 @@ function removeOwner(idx: number) {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-full);
   font-size: 0.8rem;
 }
@@ -209,7 +210,7 @@ function removeOwner(idx: number) {
 .owner-chip__remove {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   display: flex;
   padding: 2px;
@@ -217,7 +218,7 @@ function removeOwner(idx: number) {
   transition: all var(--transition-fast);
 }
 
-.owner-chip__remove:hover { color: var(--accent-rose); }
+.owner-chip__remove:hover { color: var(--dtx); }
 
 .btn {
   display: inline-flex;
@@ -234,27 +235,34 @@ function removeOwner(idx: number) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+.btn--primary:hover:not(:disabled) {
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
-.btn--primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn--primary:disabled {
+  background: var(--bd);
+  color: var(--tx3);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--sm { padding: 6px 14px; font-size: 0.8rem; }

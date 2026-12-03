@@ -88,7 +88,7 @@ const showingTo = computed(() => Math.min(props.page * props.size, props.totalIt
 
 .pagination__info {
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .pagination__controls {
@@ -104,9 +104,9 @@ const showingTo = computed(() => Math.min(props.page * props.size, props.totalIt
   min-width: 34px;
   height: 34px;
   padding: 0 8px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  color: var(--text-secondary);
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
   font-weight: 500;
@@ -116,21 +116,21 @@ const showingTo = computed(() => Math.min(props.page * props.size, props.totalIt
 }
 
 .pagination__btn:hover:not(:disabled) {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  border-color: var(--pri);
+  color: var(--pritx);
 }
 
 .pagination__btn--active {
-  background: var(--gradient-accent);
-  border-color: transparent;
-  color: white;
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
   font-weight: 600;
 }
 
 .pagination__btn--active:hover {
-  background: var(--gradient-accent) !important;
-  color: white !important;
+  background: var(--prih) !important;
+  color: var(--on-pri) !important;
 }
 
 .pagination__btn:disabled {
@@ -140,7 +140,7 @@ const showingTo = computed(() => Math.min(props.page * props.size, props.totalIt
 
 .pagination__dots {
   padding: 0 4px;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
 }
 </style>

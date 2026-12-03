@@ -112,7 +112,7 @@ function navigateToFeature(id: string) {
           label="Total Features"
           :value="stats.totalFeatures"
           :icon="Flag"
-          gradient="var(--gradient-accent)"
+          color="var(--pri)"
         />
       </div>
       <div class="animate-fadeInUp stagger-2">
@@ -120,7 +120,7 @@ function navigateToFeature(id: string) {
           label="Active"
           :value="stats.activeFeatures"
           :icon="CheckCircle"
-          gradient="var(--gradient-success)"
+          color="var(--on)"
         />
       </div>
       <div class="animate-fadeInUp stagger-3">
@@ -128,7 +128,7 @@ function navigateToFeature(id: string) {
           label="Disabled"
           :value="stats.disabledFeatures"
           :icon="XCircle"
-          gradient="var(--gradient-danger)"
+          color="var(--off)"
         />
       </div>
       <div class="animate-fadeInUp stagger-4">
@@ -136,7 +136,7 @@ function navigateToFeature(id: string) {
           label="Environments"
           :value="stats.totalEnvironments"
           :icon="Layers"
-          gradient="var(--gradient-warning)"
+          color="var(--wtx)"
         />
       </div>
     </div>
@@ -266,11 +266,11 @@ function navigateToFeature(id: string) {
 }
 
 .dashboard__title-icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
 }
 
 .dashboard__subtitle {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   margin-top: 6px;
 }
@@ -331,7 +331,7 @@ function navigateToFeature(id: string) {
 }
 
 .feature-item__desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   margin-top: 4px;
   overflow: hidden;
@@ -358,11 +358,11 @@ function navigateToFeature(id: string) {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 .env-card__name {
@@ -371,7 +371,7 @@ function navigateToFeature(id: string) {
 }
 
 .env-card__desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
 }
 
@@ -381,7 +381,7 @@ function navigateToFeature(id: string) {
 
 .env-card__owner-count {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 /* Empty State */
@@ -395,7 +395,7 @@ function navigateToFeature(id: string) {
 }
 
 .empty-state__icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-bottom: 8px;
 }
 
@@ -405,7 +405,7 @@ function navigateToFeature(id: string) {
 }
 
 .empty-state p {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -426,26 +426,27 @@ function navigateToFeature(id: string) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
-  border-color: var(--glass-border-hover);
+  background: var(--bg);
+  color: var(--tx);
+  border-color: var(--pri);
 }
 
 .btn--sm {

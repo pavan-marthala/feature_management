@@ -29,31 +29,31 @@ const colorClass = computed(() => `badge--${props.variant || 'default'}`)
 }
 
 .badge--default {
-  background: rgba(148, 163, 184, 0.15);
-  color: var(--text-secondary);
+  background: var(--bd);
+  color: var(--tx2);
 }
 .badge--success {
-  background: rgba(52, 211, 153, 0.15);
-  color: var(--accent-emerald);
+  background: var(--onbg);
+  color: var(--ontx);
 }
 .badge--danger {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
+  background: var(--dbg);
+  color: var(--dtx);
 }
 .badge--warning {
-  background: rgba(251, 191, 36, 0.15);
-  color: var(--accent-amber);
+  background: var(--wbg);
+  color: var(--wtx);
 }
 .badge--info {
-  background: rgba(34, 211, 238, 0.15);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  color: var(--pritx);
 }
 .badge--indigo {
-  background: rgba(99, 102, 241, 0.15);
-  color: var(--accent-indigo);
+  background: var(--pribg);
+  color: var(--pritx);
 }
 .badge--cyan {
-  background: rgba(34, 211, 238, 0.15);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  color: var(--pritx);
 }
 </style>

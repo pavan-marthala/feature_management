@@ -21,10 +21,8 @@ defineProps<{
 
 <style scoped>
 .glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   transition: all var(--transition-normal);
@@ -33,8 +31,8 @@ defineProps<{
 }
 
 .glass-card--hover:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
+  background: var(--surf);
+  border-color: var(--bd2);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
@@ -49,8 +47,8 @@ defineProps<{
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--gradient-accent);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  background: var(--pri);
+  mask: linear-gradient(var(--on-pri) 0 0) content-box, linear-gradient(var(--on-pri) 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: xor;
   pointer-events: none;

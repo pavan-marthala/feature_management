@@ -131,9 +131,9 @@ onUnmounted(() => {
   width: 100%;
   padding: 8px 10px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--glass-border);
-  color: var(--text-primary);
+  background: var(--sbg);
+  border: 1px solid var(--sbd);
+  color: var(--tx);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.8rem;
@@ -144,19 +144,19 @@ onUnmounted(() => {
 }
 
 .ws-dropdown__trigger:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--glass-border-hover);
+  background: var(--sxh);
+  border-color: var(--bd2);
 }
 
 .ws-dropdown__trigger-icon {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
   flex-shrink: 0;
 }
 
@@ -168,7 +168,7 @@ onUnmounted(() => {
 }
 
 .ws-dropdown__chevron {
-  color: var(--text-muted);
+  color: var(--tx3);
   flex-shrink: 0;
   transition: transform var(--transition-fast);
 }
@@ -184,14 +184,12 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   min-width: 240px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow-lg);
   z-index: 200;
   overflow: hidden;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 /* Search */
@@ -200,11 +198,11 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--bd);
 }
 
 .ws-dropdown__search-icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   flex-shrink: 0;
 }
 
@@ -213,13 +211,13 @@ onUnmounted(() => {
   background: none;
   border: none;
   outline: none;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.8rem;
 }
 
 .ws-dropdown__search-input::placeholder {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 /* List */
@@ -238,7 +236,7 @@ onUnmounted(() => {
   border-radius: var(--radius-sm);
   background: none;
   border: none;
-  color: var(--text-primary);
+  color: var(--tx);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.8rem;
@@ -247,30 +245,30 @@ onUnmounted(() => {
 }
 
 .ws-dropdown__item:hover {
-  background: var(--glass-bg-hover);
+  background: var(--bg);
 }
 
 .ws-dropdown__item--active {
-  background: rgba(34, 211, 238, 0.08);
+  background: var(--pribg);
 }
 
 .ws-dropdown__item-icon {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--tx2);
   flex-shrink: 0;
 }
 
 .ws-dropdown__item--active .ws-dropdown__item-icon {
-  background: rgba(34, 211, 238, 0.12);
-  border-color: rgba(34, 211, 238, 0.2);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  border-color: var(--pri);
+  color: var(--pritx);
 }
 
 .ws-dropdown__item-info {
@@ -289,7 +287,7 @@ onUnmounted(() => {
 
 .ws-dropdown__item-desc {
   display: block;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.7rem;
   font-weight: 400;
   overflow: hidden;
@@ -299,20 +297,20 @@ onUnmounted(() => {
 }
 
 .ws-dropdown__item-check {
-  color: var(--accent-cyan);
+  color: var(--pri);
   flex-shrink: 0;
 }
 
 .ws-dropdown__empty {
   padding: 16px;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
 }
 
 /* Footer */
 .ws-dropdown__footer {
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
   padding: 4px;
 }
 
@@ -325,7 +323,7 @@ onUnmounted(() => {
   border-radius: var(--radius-sm);
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--tx2);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.8rem;
@@ -334,8 +332,8 @@ onUnmounted(() => {
 }
 
 .ws-dropdown__create:hover {
-  background: var(--glass-bg-hover);
-  color: var(--accent-cyan);
+  background: var(--bg);
+  color: var(--pritx);
 }
 
 /* Transitions */

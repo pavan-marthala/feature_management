@@ -65,10 +65,8 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  background: var(--bg-secondary);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   pointer-events: auto;
@@ -77,16 +75,16 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
 }
 
 .toast--success {
-  border-left: 3px solid var(--accent-emerald);
+  border-left: 3px solid var(--on);
 }
 .toast--error {
-  border-left: 3px solid var(--accent-rose);
+  border-left: 3px solid var(--dtx);
 }
 .toast--info {
-  border-left: 3px solid var(--accent-cyan);
+  border-left: 3px solid var(--pri);
 }
 .toast--warning {
-  border-left: 3px solid var(--accent-amber);
+  border-left: 3px solid var(--wtx);
 }
 
 .toast__icon {
@@ -94,15 +92,15 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
   display: flex;
 }
 
-.toast--success .toast__icon { color: var(--accent-emerald); }
-.toast--error .toast__icon { color: var(--accent-rose); }
-.toast--info .toast__icon { color: var(--accent-cyan); }
-.toast--warning .toast__icon { color: var(--accent-amber); }
+.toast--success .toast__icon { color: var(--on); }
+.toast--error .toast__icon { color: var(--dtx); }
+.toast--info .toast__icon { color: var(--pri); }
+.toast--warning .toast__icon { color: var(--wtx); }
 
 .toast__message {
   flex: 1;
   font-size: 0.85rem;
-  color: var(--text-primary);
+  color: var(--tx);
   line-height: 1.4;
 }
 
@@ -110,7 +108,7 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
   flex-shrink: 0;
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
@@ -119,8 +117,8 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
 }
 
 .toast__close:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--tx);
+  background: var(--bg);
 }
 
 .toast__progress {
@@ -132,10 +130,10 @@ const toastsReversed = computed(() => [...uiStore.toasts].reverse())
   animation: progress-shrink linear forwards;
 }
 
-.toast--success .toast__progress { background: var(--accent-emerald); }
-.toast--error .toast__progress { background: var(--accent-rose); }
-.toast--info .toast__progress { background: var(--accent-cyan); }
-.toast--warning .toast__progress { background: var(--accent-amber); }
+.toast--success .toast__progress { background: var(--on); }
+.toast--error .toast__progress { background: var(--dtx); }
+.toast--info .toast__progress { background: var(--pri); }
+.toast--warning .toast__progress { background: var(--wtx); }
 
 @keyframes progress-shrink {
   from { width: 100%; }

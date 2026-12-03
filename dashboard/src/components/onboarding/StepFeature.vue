@@ -384,10 +384,10 @@ async function handleCreate() {
   letter-spacing: -0.02em;
 }
 
-.step-feat__title-icon { color: var(--accent-amber); }
+.step-feat__title-icon { color: var(--wtx); }
 
 .step-feat__desc {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   line-height: 1.6;
   margin-top: 8px;
@@ -395,19 +395,19 @@ async function handleCreate() {
 
 .step-feat__context {
   margin-top: 1.25rem;
-  border-color: rgba(34, 211, 238, 0.2) !important;
-  background: rgba(34, 211, 238, 0.04) !important;
+  border-color: var(--pri) !important;
+  background: var(--pribg) !important;
 }
 
 .context-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
 }
 
-.context-row strong { color: var(--accent-cyan); }
+.context-row strong { color: var(--pritx); }
 
 .step-feat__field { margin-top: 1.5rem; }
 
@@ -416,7 +416,7 @@ async function handleCreate() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--tx3);
   display: block;
   margin-bottom: 8px;
 }
@@ -429,17 +429,18 @@ async function handleCreate() {
 .step-feat__input {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.9rem;
 }
 
 .step-feat__input:focus {
-  border-color: var(--accent-cyan);
-  outline: none;
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .form-select {
@@ -452,14 +453,14 @@ async function handleCreate() {
 }
 
 .form-select option {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  background: var(--surf);
+  color: var(--tx);
 }
 
 .strategy-config {
   margin-top: 1rem;
   padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--bd);
 }
 
 .dynamic-list {
@@ -491,17 +492,17 @@ async function handleCreate() {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: var(--pribg);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-full);
   font-size: 0.75rem;
-  color: var(--text-primary);
+  color: var(--pritx);
 }
 
 .owner-chip__remove {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 2px;
   display: flex;
@@ -511,14 +512,14 @@ async function handleCreate() {
 }
 
 .owner-chip__remove:hover {
-  background: rgba(251, 113, 133, 0.2);
-  color: var(--accent-rose);
+  background: var(--dbg);
+  color: var(--dtx);
 }
 
 .icon-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 8px;
   border-radius: var(--radius-md);
@@ -529,8 +530,8 @@ async function handleCreate() {
 }
 
 .icon-btn--danger:hover {
-  background: rgba(251, 113, 133, 0.1);
-  color: var(--accent-rose);
+  background: var(--dbg);
+  color: var(--dtx);
 }
 
 /* Toggle */
@@ -546,7 +547,7 @@ async function handleCreate() {
 .toggle__slider {
   width: 44px;
   height: 24px;
-  background: var(--bg-tertiary);
+  background: var(--off);
   border-radius: 12px;
   position: relative;
   transition: background 0.2s ease;
@@ -560,12 +561,12 @@ async function handleCreate() {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: white;
+  background: var(--on-pri);
   transition: transform 0.2s ease;
 }
 
 .toggle__input:checked + .toggle__slider {
-  background: var(--accent-emerald);
+  background: var(--on);
 }
 
 .toggle__input:checked + .toggle__slider::after {
@@ -575,7 +576,7 @@ async function handleCreate() {
 .toggle__text {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .step-feat__error {
@@ -583,7 +584,7 @@ async function handleCreate() {
   align-items: center;
   gap: 6px;
   margin-top: 1rem;
-  color: var(--accent-rose);
+  color: var(--dtx);
   font-size: 0.8rem;
 }
 
@@ -606,26 +607,32 @@ async function handleCreate() {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
-.btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn--primary:disabled {
+  background: var(--bd);
+  color: var(--tx3);
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
 .btn--ghost {
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--sm {

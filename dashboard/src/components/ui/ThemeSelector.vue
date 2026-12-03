@@ -121,7 +121,7 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
   padding: 10px 12px;
   border-radius: var(--radius-md);
   gap: 12px;
-  color: var(--text-secondary);
+  color: var(--sx);
 }
 
 .theme-selector__icon-wrapper {
@@ -138,14 +138,14 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
 
 .theme-selector__trigger:hover,
 .theme-selector__trigger--active {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--sxh);
+  color: var(--tx);
 }
 
 .theme-selector__trigger--default:hover,
 .theme-selector__trigger--default.theme-selector__trigger--active {
-  color: var(--accent-cyan);
-  border-color: var(--glass-border);
+  color: var(--pri);
+  border-color: var(--bd);
 }
 
 .theme-selector__menu {
@@ -159,11 +159,9 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
   flex-direction: column;
   gap: 2px;
   box-shadow: var(--shadow-lg);
-  background: var(--glass-menu-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 .theme-selector__option {
@@ -174,7 +172,7 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
   padding: 8px 12px;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
   text-align: left;
   cursor: pointer;
@@ -187,13 +185,13 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
 }
 
 .theme-selector__option:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .theme-selector__option--active {
-  background: rgba(34, 211, 238, 0.1);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  color: var(--pritx);
   font-weight: 500;
 }
 

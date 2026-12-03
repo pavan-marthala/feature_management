@@ -70,13 +70,13 @@ const progressWidth = computed(() => {
   left: calc(2rem + 16px);
   right: calc(2rem + 16px);
   height: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bd);
   border-radius: 4px;
   z-index: 0;
 }
 .stepper__track-fill {
   height: 100%;
-  background: var(--gradient-accent);
+  background: var(--on);
   border-radius: 4px;
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -104,14 +104,13 @@ const progressWidth = computed(() => {
   left: 50%; /* Start at center of current dot */
   width: 100%; /* Reach to center of next dot */
   height: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bd);
   z-index: 0;
   transition: background 0.4s ease;
 }
 
 .stepper__connector--filled {
-  background: #22d3ee;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+  background: var(--on);
 }
 
 .stepper__dot {
@@ -138,31 +137,32 @@ const progressWidth = computed(() => {
 
 /* Completed State */
 .stepper__step--completed .stepper__dot {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+  background: var(--onbg);
+  border: 2px solid var(--on);
+  color: var(--ontx);
+  box-shadow: var(--shadow-sm);
 }
 
 .stepper__step--completed .stepper__label {
-  color: var(--accent-cyan);
+  color: var(--ontx);
 }
 
 /* Active State */
 .stepper__step--active .stepper__dot {
-  background: var(--bg-secondary);
-  border: 2px solid var(--accent-cyan);
-  color: var(--accent-cyan);
-  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12);
+  background: var(--surf);
+  border: 2px solid var(--pri);
+  color: var(--pri);
+  box-shadow: var(--shadow-md);
   transform: scale(1.1);
 }
 
 .stepper__step--active .stepper__label {
-  color: var(--text-primary);
+  color: var(--tx);
 }
 .stepper__step--upcoming .stepper__dot {
-  background: var(--bg-tertiary);
-  color: var(--text-muted);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  color: var(--tx3);
+  border: 1px solid var(--bd2);
   /* Responsive Overrides */
   @media (max-width: 1100px) {
     .stepper__step {
@@ -171,7 +171,7 @@ const progressWidth = computed(() => {
   }
 }
 .stepper__step--upcoming .stepper__label {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 @media (max-width: 1000px) {
@@ -234,13 +234,13 @@ const progressWidth = computed(() => {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 0 0 var(--pribg);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 10px transparent;
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 </style>

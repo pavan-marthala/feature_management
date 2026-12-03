@@ -22,9 +22,9 @@ interface PresetEnv {
 }
 
 const presets = ref<PresetEnv[]>([
-  { name: 'dev', description: 'Development', color: 'var(--accent-emerald)', creating: false, created: false, id: null },
-  { name: 'staging', description: 'Staging', color: 'var(--accent-amber)', creating: false, created: false, id: null },
-  { name: 'prod', description: 'Production', color: 'var(--accent-rose)', creating: false, created: false, id: null },
+  { name: 'dev', description: 'Development', color: 'var(--tx3)', creating: false, created: false, id: null },
+  { name: 'staging', description: 'Staging', color: 'var(--pri)', creating: false, created: false, id: null },
+  { name: 'prod', description: 'Production', color: 'var(--tx)', creating: false, created: false, id: null },
 ])
 
 const customName = ref('')
@@ -228,10 +228,10 @@ function handleNext() {
   letter-spacing: -0.02em;
 }
 
-.step-env__title-icon { color: var(--accent-emerald); }
+.step-env__title-icon { color: var(--on); }
 
 .step-env__desc {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   line-height: 1.6;
   margin-top: 8px;
@@ -242,7 +242,7 @@ function handleNext() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-bottom: 8px;
 }
 
@@ -259,10 +259,10 @@ function handleNext() {
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.85rem;
   font-weight: 600;
   font-family: inherit;
@@ -271,13 +271,15 @@ function handleNext() {
 }
 
 .preset-btn:hover:not(:disabled) {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
+  background: var(--bg);
+  border-color: var(--pri);
+  color: var(--pritx);
 }
 
 .preset-btn--created {
-  border-color: rgba(34, 211, 238, 0.3);
-  background: rgba(34, 211, 238, 0.05);
+  border-color: var(--pri);
+  background: var(--pribg);
+  color: var(--pritx);
   cursor: default;
 }
 
@@ -287,7 +289,7 @@ function handleNext() {
   border-radius: 50%;
 }
 
-.preset-btn__check { color: var(--accent-emerald); }
+.preset-btn__check { color: var(--on); }
 
 .preset-btn__spinner { animation: spin 1s linear infinite; }
 
@@ -301,16 +303,18 @@ function handleNext() {
 .step-env__input {
   flex: 1;
   padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.85rem;
 }
 
 .step-env__input:focus {
-  border-color: var(--accent-cyan);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .step-env__error {
@@ -318,7 +322,7 @@ function handleNext() {
   align-items: center;
   gap: 6px;
   margin-top: 1rem;
-  color: var(--accent-rose);
+  color: var(--dtx);
   font-size: 0.8rem;
 }
 
@@ -331,7 +335,7 @@ function handleNext() {
 .step-env__req {
   margin-top: 6px;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 /* Right panel */
@@ -348,8 +352,8 @@ function handleNext() {
 }
 
 .env-count {
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 3px 10px;
@@ -359,7 +363,7 @@ function handleNext() {
 .env-list-empty {
   text-align: center;
   padding: 2rem 1rem;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .env-list-empty__icon { opacity: 0.3; margin-bottom: 8px; }
@@ -371,12 +375,12 @@ function handleNext() {
   justify-content: space-between;
   align-items: center;
   padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg);
   border-radius: var(--radius-sm);
   transition: background var(--transition-fast);
 }
 
-.env-list__item:hover { background: rgba(255, 255, 255, 0.06); }
+.env-list__item:hover { background: var(--bd); }
 
 .env-list__info { display: flex; align-items: center; gap: 10px; }
 
@@ -384,7 +388,7 @@ function handleNext() {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent-cyan);
+  background: var(--on);
 }
 
 .env-list__name {
@@ -396,7 +400,7 @@ function handleNext() {
 .env-list__remove {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
@@ -405,7 +409,7 @@ function handleNext() {
 }
 
 .env-list__item:hover .env-list__remove { opacity: 1; }
-.env-list__remove:hover { color: var(--accent-rose); background: rgba(251, 113, 133, 0.1); }
+.env-list__remove:hover { color: var(--dtx); background: var(--dbg); }
 
 /* Transitions */
 .env-item-enter-active { transition: all 0.3s ease-out; }
@@ -427,17 +431,24 @@ function handleNext() {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
-.btn--primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn--primary:disabled {
+  background: var(--bd);
+  color: var(--tx3);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 
 .btn--sm { padding: 10px 16px; font-size: 0.8rem; }
 

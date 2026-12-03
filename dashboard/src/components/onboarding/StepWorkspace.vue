@@ -163,10 +163,10 @@ async function handleCreate() {
   letter-spacing: -0.02em;
 }
 
-.step-ws__title-icon { color: var(--accent-cyan); }
+.step-ws__title-icon { color: var(--pri); }
 
 .step-ws__desc {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   line-height: 1.6;
   margin-top: 8px;
@@ -179,7 +179,7 @@ async function handleCreate() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--tx3);
   display: block;
   margin-bottom: 8px;
 }
@@ -190,10 +190,10 @@ async function handleCreate() {
 .step-ws__textarea {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.9rem;
   transition: border-color var(--transition-fast);
@@ -201,8 +201,9 @@ async function handleCreate() {
 
 .step-ws__input:focus,
 .step-ws__textarea:focus {
-  border-color: var(--accent-cyan);
-  outline: none;
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .step-ws__textarea { resize: vertical; }
@@ -216,10 +217,10 @@ async function handleCreate() {
 
 .example-chip {
   padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-full);
-  color: var(--text-muted);
+  color: var(--tx2);
   font-size: 0.72rem;
   font-family: inherit;
   cursor: pointer;
@@ -227,9 +228,9 @@ async function handleCreate() {
 }
 
 .example-chip:hover {
-  background: rgba(34, 211, 238, 0.08);
-  border-color: rgba(34, 211, 238, 0.3);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  border-color: var(--pri);
+  color: var(--pritx);
 }
 
 .step-ws__error {
@@ -237,7 +238,7 @@ async function handleCreate() {
   align-items: center;
   gap: 6px;
   margin-top: 1rem;
-  color: var(--accent-rose);
+  color: var(--dtx);
   font-size: 0.8rem;
 }
 
@@ -259,11 +260,11 @@ async function handleCreate() {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 .preview-header h4 {
@@ -272,7 +273,7 @@ async function handleCreate() {
 }
 
 .preview-desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   margin-bottom: 1rem;
 }
@@ -287,10 +288,10 @@ async function handleCreate() {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg);
   border-radius: var(--radius-sm);
 }
 
@@ -308,17 +309,23 @@ async function handleCreate() {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
-.btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn--primary:disabled {
+  background: var(--bd);
+  color: var(--tx3);
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 1s linear infinite; }

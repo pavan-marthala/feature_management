@@ -148,11 +148,11 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
 }
 
 .ws-selector__title-icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
 }
 
 .ws-selector__subtitle {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   margin-top: 6px;
 }
@@ -190,20 +190,20 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 .ws-card__arrow {
-  color: var(--text-muted);
+  color: var(--tx3);
   transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
 .ws-card:hover .ws-card__arrow {
-  color: var(--accent-cyan);
+  color: var(--pri);
   transform: translateX(4px);
 }
 
@@ -213,7 +213,7 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
 }
 
 .ws-card__desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -230,7 +230,7 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 /* Empty state */
@@ -244,7 +244,7 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
 }
 
 .empty-state__icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-bottom: 8px;
 }
 
@@ -254,7 +254,7 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
 }
 
 .empty-state p {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -275,13 +275,14 @@ function selectWorkspace(workspace: typeof workspaceStore.workspaces[0]) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 

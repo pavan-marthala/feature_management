@@ -180,15 +180,14 @@ public class FeatureService implements FeatureServiceInterface {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Feature not found with id: " + featureId)));
     }
 
+//    @Transactional
     @Override
     public Mono<FeaturePromotionResponse> propagateFeature(UUID featureId) {
         log.info("Propagating feature {}", featureId);
-        return transactionalOperator.transactional(
-                getFeatureEntity(featureId)
-                        .flatMap(this::resolveTargetEnvironment)
-                        .flatMap(this::upsertFeatureInTargetEnvironment)
-                        .flatMap(this::recordAndBuildResponse)
-        );
+        return getFeatureEntity(featureId)
+                .flatMap(this::resolveTargetEnvironment)
+                .flatMap(this::upsertFeatureInTargetEnvironment)
+                .flatMap(this::recordAndBuildResponse);
     }
 
     private Mono<PropagationContext> resolveTargetEnvironment(FeatureEntity source) {
@@ -284,10 +283,14 @@ public class FeatureService implements FeatureServiceInterface {
             UUID targetEnvId,
             PromotionStatus status) {
         log.info("Recording propagation history: {} -> {}", sourceFeatureId, targetFeatureId);
-        PropagationHistoryEntity history = PropagationHistoryEntity.builder().id(UUID.randomUUID()).sourceFeatureId(sourceFeatureId).targetFeatureId(targetFeatureId).sourceEnvironmentId(sourceEnvId).targetEnvironmentId(targetEnvId).status(status).completedAt(Instant.now()).build();
+        PropagationHistoryEntity history = PropagationHistoryEntity.builder().id(UUID.randomUUID()).sourceFeatureId(sourceFeatureId).targetFeatureId(targetFeatureId).sourceEnvironmentId(sourceEnvId).targetEnvironmentId(targetEnvId).status(status).createdAt(Instant.now()).completedAt(Instant.now()).build();
         return propagationHistoryRepo.save(history)
-                .doOnSuccess(saved -> log.info("Saved propagation history: {}", saved.getId()))
+                .doOnSuccess(saved -> {
+                    assert saved != null;
+                    log.info("Saved propagation history: {}", saved.getId());
+                })
                 .doOnError(err -> log.error("Failed to save propagation history", err))
+                .onErrorResume(err -> Mono.error(new RuntimeException("Propagation history save failed: " + err.getMessage(), err)))
                 .then();
     }
 

@@ -127,8 +127,8 @@ const typeLabel = computed(() => {
 <style scoped>
 .stage-card {
   display: flex;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -136,43 +136,43 @@ const typeLabel = computed(() => {
 }
 
 .stage-card:hover {
-  border-color: var(--accent-cyan);
+  border-color: var(--pri);
   transform: translateX(4px);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surf);
   box-shadow: var(--shadow-lg);
 }
 
 .stage-card__sidebar {
   width: 48px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg);
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 1rem 0;
   gap: 12px;
-  border-right: 1px solid var(--glass-border);
+  border-right: 1px solid var(--bd);
 }
 
 .drag-handle {
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: grab;
   transition: color 0.2s;
 }
 
-.drag-handle:hover { color: var(--text-primary); }
+.drag-handle:hover { color: var(--tx); }
 
 .stage-number {
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--tx3);
+  background: var(--surf);
   width: 24px;
   height: 24px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--bd);
 }
 
 .stage-card__main {
@@ -197,24 +197,24 @@ const typeLabel = computed(() => {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: rgba(34, 211, 238, 0.1);
-  color: var(--accent-cyan);
+  background: var(--pribg);
+  color: var(--pritx);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(34, 211, 238, 0.2);
+  border: 1px solid var(--bd);
 }
 
 .stage-card--manual .stage-icon {
-  background: rgba(244, 63, 94, 0.1);
-  color: var(--accent-rose);
-  border-color: rgba(244, 63, 94, 0.2);
+  background: var(--dbg);
+  color: var(--dtx);
+  border-color: var(--dbg);
 }
 
 .stage-card--automatic .stage-icon {
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--accent-emerald);
-  border-color: rgba(16, 185, 129, 0.2);
+  background: var(--onbg);
+  color: var(--ontx);
+  border-color: var(--onbg);
 }
 
 .stage-info {
@@ -225,13 +225,13 @@ const typeLabel = computed(() => {
 .stage-title {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .stage-subtitle {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -239,7 +239,7 @@ const typeLabel = computed(() => {
 .remove-btn {
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 8px;
   border-radius: var(--radius-sm);
@@ -247,8 +247,8 @@ const typeLabel = computed(() => {
 }
 
 .remove-btn:hover {
-  color: var(--accent-rose);
-  background: rgba(244, 63, 94, 0.1);
+  color: var(--dtx);
+  background: var(--dbg);
 }
 
 .input-grid {
@@ -261,7 +261,7 @@ const typeLabel = computed(() => {
   display: block;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   margin-bottom: 6px;
   letter-spacing: 0.05em;
@@ -273,11 +273,11 @@ const typeLabel = computed(() => {
 
 .premium-select {
   width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.875rem;
   font-family: inherit;
   appearance: none;
@@ -286,9 +286,10 @@ const typeLabel = computed(() => {
 }
 
 .premium-select:focus {
-  border-color: var(--accent-cyan);
-  outline: none;
-  background: rgba(0, 0, 0, 0.4);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  background: var(--field);
 }
 
 .select-chevron {
@@ -296,36 +297,37 @@ const typeLabel = computed(() => {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-muted);
+  color: var(--tx3);
   pointer-events: none;
 }
 
 .extra-config {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
 }
 
 .premium-input {
   width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.875rem;
   font-family: inherit;
   transition: all 0.2s;
 }
 
 .premium-input:focus {
-  border-color: var(--accent-cyan);
-  outline: none;
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .config-hint {
   font-size: 0.7rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-top: 6px;
   font-style: italic;
 }

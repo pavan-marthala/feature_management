@@ -91,11 +91,7 @@ function handleBack() {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 50%),
-    var(--bg-primary);
+  background: var(--bg);
 }
 
 /* Header */
@@ -111,7 +107,7 @@ function handleBack() {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent-cyan);
+  color: var(--pri);
   font-weight: 700;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -131,7 +127,7 @@ function handleBack() {
 .skip-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   font-family: inherit;
   cursor: pointer;
@@ -141,8 +137,8 @@ function handleBack() {
 }
 
 .skip-btn:hover {
-  color: var(--text-primary);
-  background: var(--glass-bg);
+  color: var(--tx);
+  background: var(--surf);
 }
 
 /* Content */
@@ -175,12 +171,12 @@ function handleBack() {
 
 .nav-btn--back {
   background: none;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .nav-btn--back:hover {
-  color: var(--text-primary);
-  background: var(--glass-bg);
+  color: var(--tx);
+  background: var(--surf);
 }
 
 /* Step transitions */

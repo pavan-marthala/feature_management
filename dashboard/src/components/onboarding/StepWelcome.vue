@@ -68,21 +68,20 @@ const emit = defineEmits<{ next: [] }>()
   align-items: center;
   gap: 8px;
   padding: 1.25rem 1.5rem;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.8rem;
   font-weight: 600;
   animation: float 4s ease-in-out infinite;
 }
 
-.welcome__floating-card--1 { animation-delay: 0s; color: var(--accent-emerald); }
-.welcome__floating-card--2 { animation-delay: 0.5s; color: var(--accent-cyan); }
-.welcome__floating-card--3 { animation-delay: 1s; color: var(--accent-indigo); }
+.welcome__floating-card--1 { animation-delay: 0s; color: var(--on); }
+.welcome__floating-card--2 { animation-delay: 0.5s; color: var(--pri); }
+.welcome__floating-card--3 { animation-delay: 1s; color: var(--pritx); }
 
-.welcome__floating-card span { color: var(--text-secondary); }
+.welcome__floating-card span { color: var(--tx2); }
 
 .welcome__title {
   font-size: 2.5rem;
@@ -94,17 +93,17 @@ const emit = defineEmits<{ next: [] }>()
   line-height: 1.2;
 }
 
-.welcome__title-icon { color: var(--accent-cyan); }
+.welcome__title-icon { color: var(--pri); }
 
 .welcome__subtitle {
   font-size: 1.1rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
   line-height: 1.6;
 }
 
 .welcome__hint {
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .welcome__cta {
@@ -113,8 +112,8 @@ const emit = defineEmits<{ next: [] }>()
   gap: 10px;
   margin-top: 1rem;
   padding: 14px 32px;
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   border: none;
   border-radius: var(--radius-md);
   font-size: 1rem;
@@ -122,12 +121,13 @@ const emit = defineEmits<{ next: [] }>()
   font-family: inherit;
   cursor: pointer;
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 20px rgba(34, 211, 238, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 .welcome__cta:hover {
+  background: var(--prih);
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(34, 211, 238, 0.35);
+  box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 640px) {

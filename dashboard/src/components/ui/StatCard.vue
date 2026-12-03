@@ -41,9 +41,9 @@ watch(() => props.value, (newVal) => {
 
 <template>
   <div class="stat-card glass" :class="{ 'stat-card--gradient': gradient }">
-    <div class="stat-card__accent" :style="{ background: gradient || color || 'var(--gradient-accent)' }"></div>
+    <div class="stat-card__accent" :style="{ background: gradient || color || 'var(--pri)' }"></div>
     <div class="stat-card__content">
-      <div class="stat-card__icon" :style="{ background: (gradient || color || 'var(--gradient-accent)') }">
+      <div class="stat-card__icon" :style="{ background: (gradient || color || 'var(--pri)') }">
         <component :is="icon" :size="20" />
       </div>
       <div class="stat-card__info">
@@ -65,7 +65,7 @@ watch(() => props.value, (newVal) => {
 .stat-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
-  border-color: var(--glass-border-hover);
+  border-color: var(--bd2);
 }
 
 .stat-card__accent {
@@ -90,7 +90,7 @@ watch(() => props.value, (newVal) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
   flex-shrink: 0;
   opacity: 0.9;
 }
@@ -104,13 +104,13 @@ watch(() => props.value, (newVal) => {
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .stat-card__label {
   font-size: 0.8rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--tx2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 2px;

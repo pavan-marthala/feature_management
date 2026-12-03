@@ -56,7 +56,7 @@ defineProps<{
 
 .skeleton__line {
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bd);
 }
 
 .skeleton__line--full { width: 100%; }
@@ -65,8 +65,8 @@ defineProps<{
 
 .skeleton__card {
   padding: 1.5rem;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
@@ -78,14 +78,14 @@ defineProps<{
   gap: 16px;
   align-items: center;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg);
   border-radius: var(--radius-sm);
 }
 
 .skeleton__cell {
   height: 14px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bd);
 }
 
 .skeleton__cell--sm { width: 60px; }

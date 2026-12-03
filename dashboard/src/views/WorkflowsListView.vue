@@ -214,11 +214,11 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .wf-list__title-icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
 }
 
 .wf-list__subtitle {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.95rem;
   margin-top: 6px;
 }
@@ -263,11 +263,11 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 
@@ -287,14 +287,14 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
   align-items: center;
   gap: 4px;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 
 .action-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 6px;
   border-radius: var(--radius-sm);
@@ -304,8 +304,8 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .action-btn--danger:hover {
-  color: var(--accent-rose);
-  background: rgba(251, 113, 133, 0.1);
+  color: var(--dtx);
+  background: var(--dbg);
 }
 
 /* Empty state */
@@ -319,7 +319,7 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .empty-state__icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-bottom: 8px;
 }
 
@@ -329,7 +329,7 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .empty-state p {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -350,23 +350,24 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 .form-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
 }
 
 .form-input {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.9rem;
 }
 
 .form-input:focus {
-  border-color: var(--accent-cyan);
-  outline: none;
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
 }
 
 .modal-actions {
@@ -393,30 +394,33 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--primary:disabled {
-  opacity: 0.5;
+  background: var(--bd);
+  color: var(--tx3);
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }

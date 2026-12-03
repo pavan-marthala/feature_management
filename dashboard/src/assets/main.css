@@ -1,35 +1,54 @@
 @import "tailwindcss";
 
-/* ===== Design Tokens / Custom Properties ===== */
-:root {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  
-  --navbar-bg: rgba(15, 23, 42, 0.6);
-  --sidebar-bg: rgba(15, 23, 42, 0.8);
-  --glass-menu-bg: rgba(30, 41, 59, 0.85);
+/* ===== Featurix Design Tokens / Custom Properties ===== */
+:root,
+html[data-theme="light"] {
+  /* Core Palette (Light) */
+  --bg: #F8FAFC;
+  --surf: #FFFFFF;
+  --field: #FFFFFF;
+  --bd: #E2E8F0;
+  --bd2: #CBD5E1;
 
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-bg-hover: rgba(255, 255, 255, 0.08);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-hover: rgba(255, 255, 255, 0.15);
+  --tx: #0F172A;
+  --tx2: #475569;
+  --tx3: #64748B;
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --pri: #2563EB;
+  --prih: #1D4ED8;
+  --pribg: #EFF6FF;
+  --pritx: #1D4ED8;
 
-  --accent-cyan: #22d3ee;
-  --accent-indigo: #6366f1;
-  --accent-emerald: #34d399;
-  --accent-rose: #fb7185;
-  --accent-amber: #fbbf24;
+  --on: #0D9488;
+  --onbg: #CCFBF1;
+  --ontx: #0F766E;
+  --off: #94A3B8;
 
-  --gradient-accent: linear-gradient(135deg, #22d3ee, #6366f1);
-  --gradient-success: linear-gradient(135deg, #34d399, #22d3ee);
-  --gradient-danger: linear-gradient(135deg, #fb7185, #f472b6);
-  --gradient-warning: linear-gradient(135deg, #fbbf24, #f97316);
+  --dtx: #B91C1C;
+  --dbg: #FEE2E2;
+  --wbg: #FEF3C7;
+  --wtx: #92400E;
 
+  /* Sidebar Tokens (Light) */
+  --sx: #475569;
+  --sxh: rgba(255, 255, 255, 0.60);
+  --sact: #FFFFFF;
+  --sbd: rgba(15, 23, 42, 0.08);
+  --sbg: rgba(255, 255, 255, 0.60);
+  --shellbg: #F1F4F7;
+
+  /* Utility / Semantic Helpers */
+  --on-pri: #FFFFFF;
+  --scrim: rgba(15, 23, 42, 0.35);
+  --shimmer: rgba(15, 23, 42, 0.06);
+  --selection-bg: rgba(37, 99, 235, 0.18);
+
+  /* Shadows (Light - neutral slate-tinted) */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+
+  /* Layout & Motion (unchanged) */
   --sidebar-width: 260px;
   --sidebar-collapsed-width: 80px;
   --navbar-height: 64px;
@@ -40,38 +59,97 @@
   --radius-xl: 20px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --shadow-glow-cyan: 0 0 20px rgba(34, 211, 238, 0.15);
-  --shadow-glow-indigo: 0 0 20px rgba(99, 102, 241, 0.15);
-
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html[data-theme="light"] {
-  --bg-primary: #eef2f6;
-  --bg-secondary: #f8fafc;
-  --bg-tertiary: #e2e8f0;
-  
-  --navbar-bg: rgba(255, 255, 255, 0.7);
-  --sidebar-bg: rgba(238, 242, 246, 0.85);
-  --glass-menu-bg: rgba(255, 255, 255, 0.85);
-  
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-bg-hover: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.6);
-  --glass-border-hover: rgba(255, 255, 255, 1);
+html[data-theme="dark"] {
+  /* Core Palette (Dark) */
+  --bg: #0B1120;
+  --surf: #111827;
+  --field: #0F172A;
+  --bd: #1F2937;
+  --bd2: #334155;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --tx: #F1F5F9;
+  --tx2: #CBD5E1;
+  --tx3: #94A3B8;
 
-  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.02);
-  --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.08);
+  --pri: #2563EB;
+  --prih: #3B82F6;
+  --pribg: #172554;
+  --pritx: #93C5FD;
+
+  --on: #14B8A6;
+  --onbg: #134E4A;
+  --ontx: #5EEAD4;
+  --off: #475569;
+
+  --dtx: #FCA5A5;
+  --dbg: #450A0A;
+  --wbg: #422006;
+  --wtx: #FCD34D;
+
+  /* Sidebar Tokens (Dark) */
+  --sx: #94A3B8;
+  --sxh: rgba(255, 255, 255, 0.06);
+  --sact: #1F2937;
+  --sbd: rgba(255, 255, 255, 0.08);
+  --sbg: rgba(255, 255, 255, 0.04);
+  --shellbg: #080D18;
+
+  /* Utility / Semantic Helpers */
+  --shimmer: rgba(255, 255, 255, 0.06);
+  --selection-bg: rgba(37, 99, 235, 0.30);
+
+  /* Shadows (Dark - neutral slate-tinted) */
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.30);
+  --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.30);
+  --shadow-lg: 0 12px 28px rgba(2, 6, 23, 0.30);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1120;
+    --surf: #111827;
+    --field: #0F172A;
+    --bd: #1F2937;
+    --bd2: #334155;
+
+    --tx: #F1F5F9;
+    --tx2: #CBD5E1;
+    --tx3: #94A3B8;
+
+    --pri: #2563EB;
+    --prih: #3B82F6;
+    --pribg: #172554;
+    --pritx: #93C5FD;
+
+    --on: #14B8A6;
+    --onbg: #134E4A;
+    --ontx: #5EEAD4;
+    --off: #475569;
+
+    --dtx: #FCA5A5;
+    --dbg: #450A0A;
+    --wbg: #422006;
+    --wtx: #FCD34D;
+
+    --sx: #94A3B8;
+    --sxh: rgba(255, 255, 255, 0.06);
+    --sact: #1F2937;
+    --sbd: rgba(255, 255, 255, 0.08);
+    --sbg: rgba(255, 255, 255, 0.04);
+    --shellbg: #080D18;
+
+    --shimmer: rgba(255, 255, 255, 0.06);
+    --selection-bg: rgba(37, 99, 235, 0.30);
+
+    --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.30);
+    --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.30);
+    --shadow-lg: 0 12px 28px rgba(2, 6, 23, 0.30);
+  }
 }
 
 /* ===== Base Reset ===== */
@@ -91,8 +169,8 @@ html {
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--tx);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -108,37 +186,33 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-tertiary);
+  background: var(--bd2);
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--tx3);
 }
 
-/* ===== Glass Utilities ===== */
+/* ===== Surface / Card Utilities ===== */
 .glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
 }
 
 .glass-hover:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
+  background: var(--surf);
+  border-color: var(--bd2);
 }
 
 .glass-strong {
-  background: var(--glass-bg);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
 }
 
-/* ===== Gradient Border Utility ===== */
+/* ===== Accent Border Utility (flat primary, no gradient) ===== */
 .gradient-border {
   position: relative;
 }
@@ -149,8 +223,8 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--gradient-accent);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  background: var(--pri);
+  mask: linear-gradient(var(--on-pri) 0 0) content-box, linear-gradient(var(--on-pri) 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: xor;
   pointer-events: none;
@@ -188,11 +262,6 @@ body {
   100% { background-position: 200% 0; }
 }
 
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 5px rgba(34, 211, 238, 0.2); }
-  50% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.4); }
-}
-
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
@@ -221,7 +290,7 @@ body {
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.06) 50%, transparent 75%);
+  background: linear-gradient(90deg, transparent 25%, var(--shimmer) 50%, transparent 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
@@ -299,33 +368,23 @@ input:focus,
 select:focus,
 textarea:focus,
 button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-cyan);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* ===== Selection ===== */
 ::selection {
-  background: rgba(34, 211, 238, 0.3);
+  background: var(--selection-bg);
   color: inherit;
 }
 
-/* ===== Background Ambient Effect ===== */
+/* ===== Background Backdrop (flat shellbg, no gradients) ===== */
 .bg-ambient {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-}
-
-.bg-ambient::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-              radial-gradient(ellipse at 80% 20%, rgba(34, 211, 238, 0.06) 0%, transparent 50%),
-              radial-gradient(ellipse at 60% 80%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
+  background: var(--shellbg);
 }

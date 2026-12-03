@@ -53,15 +53,15 @@ function onBackdropClick(e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   padding: 1rem;
 }
 
 .modal-content {
-  background: var(--bg-secondary);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   max-height: 90vh;
@@ -78,19 +78,19 @@ function onBackdropClick(e: MouseEvent) {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--bd);
 }
 
 .modal-title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .modal-close {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 6px;
   border-radius: var(--radius-sm);
@@ -99,8 +99,8 @@ function onBackdropClick(e: MouseEvent) {
 }
 
 .modal-close:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--tx);
+  background: var(--bg);
 }
 
 .modal-body {
@@ -113,7 +113,7 @@ function onBackdropClick(e: MouseEvent) {
   justify-content: flex-end;
   gap: 10px;
   padding: 1rem 1.5rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
 }
 
 /* Transition */

@@ -318,7 +318,7 @@ async function openHistory() {
 
     <!-- Delete Modal -->
     <Modal :show="showDeleteModal" title="Delete Feature" size="sm" @close="showDeleteModal = false">
-      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+      <p style="color: var(--tx2); font-size: 0.9rem;">
         Are you sure you want to delete <strong>{{ feature?.name }}</strong>? This action cannot be undone.
       </p>
       <template #footer>
@@ -404,7 +404,7 @@ async function openHistory() {
   gap: 6px;
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
   font-family: inherit;
   cursor: pointer;
@@ -414,7 +414,7 @@ async function openHistory() {
 }
 
 .back-btn:hover {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
 /* Header */
@@ -440,7 +440,7 @@ async function openHistory() {
 }
 
 .detail-header__desc {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.9rem;
   margin-top: 6px;
 }
@@ -483,12 +483,12 @@ async function openHistory() {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: var(--glass-bg);
+  background: var(--bg);
   border-radius: var(--radius-md);
 }
 
 .config-strategy__icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
   flex-shrink: 0;
 }
 
@@ -499,7 +499,7 @@ async function openHistory() {
 
 .config-strategy__desc {
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-top: 2px;
 }
 
@@ -518,18 +518,18 @@ async function openHistory() {
 .config-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .config-json {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd);
   padding: 12px;
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
-  color: var(--text-primary);
+  color: var(--tx);
   overflow-x: auto;
   font-family: 'SF Mono', 'Fira Code', monospace;
 }
@@ -540,12 +540,12 @@ async function openHistory() {
 }
 
 .config-code {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: 'SF Mono', 'Fira Code', monospace;
 }
 
@@ -558,15 +558,15 @@ async function openHistory() {
 }
 
 .config-kv__key {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
 .config-kv__sep {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .config-kv__val {
-  color: var(--accent-emerald);
+  color: var(--ontx);
 }
 
 /* Metadata */
@@ -585,14 +585,14 @@ async function openHistory() {
 .metadata-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .metadata-value {
   font-size: 0.875rem;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .metadata-value code {
@@ -609,16 +609,16 @@ async function openHistory() {
 }
 
 .metadata-value--copyable:hover {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
 .copy-icon {
-  color: var(--text-muted);
+  color: var(--tx3);
   flex-shrink: 0;
 }
 
 .copy-icon--success {
-  color: var(--accent-emerald);
+  color: var(--on);
 }
 
 /* Owners */
@@ -633,8 +633,8 @@ async function openHistory() {
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-full);
   font-size: 0.8rem;
 }
@@ -643,13 +643,13 @@ async function openHistory() {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.65rem;
   font-weight: 600;
-  color: white;
+  color: var(--on-pri);
 }
 
 .owner-remove-btn {
@@ -661,15 +661,15 @@ async function openHistory() {
   border-radius: 50%;
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   transition: all var(--transition-fast);
   margin-left: 2px;
 }
 
 .owner-remove-btn:hover {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
+  background: var(--dbg);
+  color: var(--dtx);
 }
 
 .owners-header {
@@ -684,7 +684,7 @@ async function openHistory() {
 }
 
 .no-data {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -705,40 +705,42 @@ async function openHistory() {
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--danger {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
-  border: 1px solid rgba(251, 113, 133, 0.2);
+  background: var(--dbg);
+  color: var(--dtx);
+  border: 1px solid var(--dbg);
 }
 
 .btn--danger:hover {
-  background: rgba(251, 113, 133, 0.25);
+  filter: brightness(0.95);
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   border: none;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--primary:disabled {
-  opacity: 0.6;
+  background: var(--bd);
+  color: var(--tx3);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -759,24 +761,25 @@ async function openHistory() {
 .form-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .form-input {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.95rem;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-input:focus {
-  outline: none;
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.15);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 @media (max-width: 640px) {
@@ -819,8 +822,8 @@ async function openHistory() {
 .workflow-badge {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--tx2);
+  background: var(--bg);
   padding: 4px 10px;
   border-radius: var(--radius-full);
 }
@@ -832,7 +835,7 @@ async function openHistory() {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 /* Premium Timeline Styles */
@@ -866,36 +869,36 @@ async function openHistory() {
   align-items: center;
   justify-content: center;
   z-index: 2;
-  border: 2px solid var(--bg-primary);
+  border: 2px solid var(--surf);
   box-shadow: var(--shadow-sm);
 }
 
 .timeline-event__dot--success {
-  background: var(--accent-emerald);
-  color: white;
+  background: var(--onbg);
+  color: var(--ontx);
 }
 
 .timeline-event__dot--pending {
-  background: var(--accent-cyan);
-  color: white;
+  background: var(--wbg);
+  color: var(--wtx);
 }
 
 .timeline-event__dot--failed {
-  background: var(--accent-rose);
-  color: white;
+  background: var(--dbg);
+  color: var(--dtx);
 }
 
 .timeline-event__line {
   flex: 1;
   width: 2px;
-  background: var(--glass-border);
+  background: var(--bd);
   margin: 4px 0;
 }
 
 .timeline-event__card {
   flex: 1;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-lg);
   padding: 1rem;
   margin-bottom: 1.5rem;
@@ -903,8 +906,8 @@ async function openHistory() {
 }
 
 .timeline-event__card:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--accent-cyan);
+  background: var(--surf);
+  border-color: var(--pri);
   transform: translateX(2px);
 }
 
@@ -925,8 +928,8 @@ async function openHistory() {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   font-size: 0.6rem;
   font-weight: 700;
   display: flex;
@@ -937,12 +940,12 @@ async function openHistory() {
 .user-name {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .event-time {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .event-details {
@@ -963,20 +966,22 @@ async function openHistory() {
   gap: 4px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-secondary);
-  background: rgba(0, 0, 0, 0.2);
+  color: var(--tx2);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   text-transform: uppercase;
 }
 
 .env-node--target {
-  color: var(--accent-cyan);
-  background: rgba(34, 211, 238, 0.05);
+  color: var(--pritx);
+  background: var(--pribg);
+  border-color: var(--pribg);
 }
 
 .path-arrow {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .history-empty {
@@ -986,19 +991,19 @@ async function openHistory() {
   justify-content: center;
   padding: 4rem 2rem;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .empty-state-icon {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 1.5rem;
-  color: rgba(255, 255, 255, 0.1);
+  color: var(--tx3);
 }
 
 .history-empty p {

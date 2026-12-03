@@ -151,7 +151,7 @@ function onPageChange(page: number) {
       size="sm"
       @close="showDeleteModal = false"
     >
-      <p style="color: var(--text-secondary); font-size: 0.9rem">
+      <p style="color: var(--tx2); font-size: 0.9rem">
         Are you sure you want to delete <strong>{{ envToDelete?.name }}</strong
         >? This cannot be undone.
       </p>
@@ -184,7 +184,7 @@ function onPageChange(page: number) {
 }
 
 .envs-page__subtitle {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.875rem;
   margin-top: 4px;
 }
@@ -217,11 +217,11 @@ function onPageChange(page: number) {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 .env-card__actions {
@@ -237,11 +237,11 @@ function onPageChange(page: number) {
 }
 
 .env-card__name:hover {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
 .env-card__desc {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.8rem;
   flex: 1;
 }
@@ -251,10 +251,10 @@ function onPageChange(page: number) {
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
 }
 
 /* Actions */
@@ -266,20 +266,20 @@ function onPageChange(page: number) {
   height: 30px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--tx3);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .action-btn:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .action-btn--danger:hover {
-  color: var(--accent-rose);
-  background: rgba(251, 113, 133, 0.1);
+  color: var(--dtx);
+  background: var(--dbg);
 }
 
 /* Empty */
@@ -300,14 +300,14 @@ function onPageChange(page: number) {
 }
 
 .empty-state__icon {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 .empty-state__card h3 {
   font-size: 1.1rem;
   font-weight: 600;
 }
 .empty-state__card p {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -327,34 +327,35 @@ function onPageChange(page: number) {
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.2);
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover {
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--danger {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
-  border: 1px solid rgba(251, 113, 133, 0.2);
+  background: var(--dbg);
+  color: var(--dtx);
+  border: 1px solid var(--dbg);
 }
 
 .btn--danger:hover {
-  background: rgba(251, 113, 133, 0.25);
+  filter: brightness(0.95);
 }
 </style>

@@ -321,7 +321,7 @@ async function savePipelineOrder() {
   gap: 8px;
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.875rem;
   cursor: pointer;
   padding: 0;
@@ -329,7 +329,7 @@ async function savePipelineOrder() {
   transition: color var(--transition-fast);
 }
 
-.back-btn:hover { color: var(--text-primary); }
+.back-btn:hover { color: var(--tx); }
 
 .header-main {
   display: flex;
@@ -348,12 +348,12 @@ async function savePipelineOrder() {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-lg);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: 0 8px 16px rgba(34, 211, 238, 0.2);
+  color: var(--on-pri);
+  box-shadow: var(--shadow-md);
 }
 
 .page-title {
@@ -371,7 +371,7 @@ async function savePipelineOrder() {
 
 .version {
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-family: monospace;
 }
 
@@ -392,7 +392,7 @@ async function savePipelineOrder() {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .section-title {
@@ -431,9 +431,9 @@ async function savePipelineOrder() {
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  background: rgba(251, 191, 36, 0.05);
+  background: var(--wbg);
   border-radius: var(--radius-md);
-  color: var(--accent-amber);
+  color: var(--wtx);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -441,19 +441,19 @@ async function savePipelineOrder() {
 .info-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .info-value {
   font-size: 0.875rem;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .info-value.code {
   font-family: monospace;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg);
   padding: 4px 8px;
   border-radius: 4px;
   word-break: break-all;
@@ -474,9 +474,9 @@ async function savePipelineOrder() {
   border-radius: 50%;
 }
 
-.status-indicator--active::before { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
-.status-indicator--draft::before { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
-.status-indicator--archived::before { background: var(--text-muted); }
+.status-indicator--active::before { background: var(--on); }
+.status-indicator--draft::before { background: var(--wtx); }
+.status-indicator--archived::before { background: var(--tx3); }
 
 /* Modal Form */
 .stage-form {
@@ -495,16 +495,16 @@ async function savePipelineOrder() {
 .form-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
 }
 
 .form-input {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.9rem;
 }
@@ -512,7 +512,7 @@ async function savePipelineOrder() {
 .strategy-selector {
   display: flex;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--bg);
   padding: 4px;
   border-radius: var(--radius-md);
 }
@@ -523,7 +523,7 @@ async function savePipelineOrder() {
   border-radius: var(--radius-sm);
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -531,14 +531,14 @@ async function savePipelineOrder() {
 }
 
 .strategy-btn.active {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background: var(--surf);
+  color: var(--tx);
+  box-shadow: var(--shadow-sm);
 }
 
 .form-hint {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   margin-top: 4px;
 }
 
@@ -563,9 +563,10 @@ async function savePipelineOrder() {
   transition: all var(--transition-fast);
 }
 
-.btn--primary { background: var(--gradient-accent); color: white; }
-.btn--secondary { background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); }
-.btn--secondary:hover { background: var(--glass-bg-hover); }
+.btn--primary { background: var(--pri); color: var(--on-pri); }
+.btn--primary:hover { background: var(--prih); }
+.btn--secondary { background: var(--surf); color: var(--tx); border: 1px solid var(--bd2); }
+.btn--secondary:hover { border-color: var(--pri); color: var(--pritx); }
 .btn--sm { padding: 8px 16px; font-size: 0.8rem; }
 
 @media (max-width: 1024px) {

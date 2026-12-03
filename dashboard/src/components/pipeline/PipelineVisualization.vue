@@ -435,8 +435,8 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   width: 172px;
   min-height: 70px;
   padding: 10px 12px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surf);
+  border: 1px solid var(--bd);
   border-radius: var(--radius-md);
   display: flex;
   gap: 6px;
@@ -446,12 +446,12 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 }
 
 .sc--active {
-  border-color: var(--accent-indigo);
-  background: rgba(99, 102, 241, 0.06);
+  border-color: var(--pri);
+  background: var(--pribg);
 }
 
 .sc__grip {
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: grab;
   display: flex;
   align-items: flex-start;
@@ -484,16 +484,16 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--bg-tertiary);
-  color: var(--text-muted);
-  border: 1.5px solid var(--glass-border);
+  background: var(--bd);
+  color: var(--tx3);
+  border: 1.5px solid var(--bd2);
   transition: all var(--transition-fast);
 }
 
 .sc__name {
   font-weight: 700;
   font-size: 0.8rem;
-  color: var(--text-primary);
+  color: var(--tx);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -503,7 +503,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 
 .sc__type {
   font-size: 0.65rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 600;
@@ -519,7 +519,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 .ib {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 3px;
   border-radius: 4px;
@@ -529,20 +529,20 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   transition: all 0.15s;
 }
 
-.ib:hover { background: var(--glass-bg-hover); color: var(--text-primary); }
-.ib--del:hover { color: var(--accent-rose); }
+.ib:hover { background: var(--bg); color: var(--tx); }
+.ib--del:hover { color: var(--dtx); }
 
 /* ===== Status dot colors ===== */
 .sw--completed .sc__dot {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: var(--accent-emerald);
-  color: var(--accent-emerald);
+  background: var(--onbg);
+  border-color: var(--on);
+  color: var(--ontx);
 }
 
 .sw--active .sc__dot {
-  background: var(--accent-indigo);
-  border-color: var(--accent-indigo);
-  color: #fff;
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
 }
 
 /* ===== Pulse ===== */
@@ -550,7 +550,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   position: absolute;
   inset: -2px;
   border-radius: inherit;
-  border: 2px solid var(--accent-indigo);
+  border: 2px solid var(--pri);
   opacity: 0;
   animation: pulse 2s infinite;
   pointer-events: none;
@@ -564,15 +564,15 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 /* ===== Promote button ===== */
 .sc__promo {
   margin-top: 4px;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--bd);
   padding-top: 5px;
 }
 
 .promo {
   width: 100%;
   padding: 4px 6px;
-  background: var(--gradient-accent);
-  color: #fff;
+  background: var(--pri);
+  color: var(--on-pri);
   border: none;
   border-radius: 4px;
   font-size: 0.65rem;
@@ -586,7 +586,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 }
 
 .promo:hover:not(:disabled) {
-  filter: brightness(1.15);
+  background: var(--prih);
   transform: translateY(-1px);
 }
 
@@ -613,14 +613,14 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 .cn-h__line {
   height: 2.5px;
   flex: 1;
-  background: var(--text-muted);
+  background: var(--tx3);
   opacity: 0.35;
   border-radius: 2px;
   transition: all var(--transition-fast);
 }
 
 .cn-h__tip {
-  color: var(--text-muted);
+  color: var(--tx3);
   opacity: 0.5;
   margin-left: -8px;
   flex-shrink: 0;
@@ -629,18 +629,16 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 
 /* connector status colors */
 .cn--completed .cn-h__line {
-  background: var(--accent-emerald);
+  background: var(--on);
   opacity: 1;
-  box-shadow: 0 0 6px rgba(52, 211, 153, 0.35);
 }
-.cn--completed .cn-h__tip { color: var(--accent-emerald); opacity: 1; }
+.cn--completed .cn-h__tip { color: var(--on); opacity: 1; }
 
 .cn--active .cn-h__line {
-  background: var(--accent-indigo);
+  background: var(--pri);
   opacity: 1;
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.35);
 }
-.cn--active .cn-h__tip { color: var(--accent-indigo); opacity: 1; }
+.cn--active .cn-h__tip { color: var(--pri); opacity: 1; }
 
 /* ===== Vertical connector (row-to-row transition) ===== */
 .cn-v {
@@ -658,32 +656,30 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 .cn-v__line {
   width: 2.5px;
   flex: 1;
-  background: var(--text-muted);
+  background: var(--tx3);
   opacity: 0.35;
   border-radius: 2px;
   transition: all var(--transition-fast);
 }
 
 .cn-v__tip {
-  color: var(--text-muted);
+  color: var(--tx3);
   opacity: 0.5;
   margin-top: -6px;
   transition: all var(--transition-fast);
 }
 
 .cn--completed .cn-v__line {
-  background: var(--accent-emerald);
+  background: var(--on);
   opacity: 1;
-  box-shadow: 0 0 6px rgba(52, 211, 153, 0.35);
 }
-.cn--completed .cn-v__tip { color: var(--accent-emerald); opacity: 1; }
+.cn--completed .cn-v__tip { color: var(--on); opacity: 1; }
 
 .cn--active .cn-v__line {
-  background: var(--accent-indigo);
+  background: var(--pri);
   opacity: 1;
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.35);
 }
-.cn--active .cn-v__tip { color: var(--accent-indigo); opacity: 1; }
+.cn--active .cn-v__tip { color: var(--pri); opacity: 1; }
 
 /* ===== Mobile compact timeline ===== */
 .pl-mob {
@@ -707,23 +703,23 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-tertiary);
-  color: var(--text-muted);
-  border: 1.5px solid var(--glass-border);
+  background: var(--bd);
+  color: var(--tx3);
+  border: 1.5px solid var(--bd2);
   z-index: 1;
   transition: all var(--transition-fast);
 }
 
 .mn--completed .mn__dot {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: var(--accent-emerald);
-  color: var(--accent-emerald);
+  background: var(--onbg);
+  border-color: var(--on);
+  color: var(--ontx);
 }
 
 .mn--active .mn__dot {
-  background: var(--accent-indigo);
-  border-color: var(--accent-indigo);
-  color: #fff;
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
 }
 
 .mn__body {
@@ -735,7 +731,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 .mn__name {
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--text-primary);
+  color: var(--tx);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -743,7 +739,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 
 .mn__type {
   font-size: 0.65rem;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 600;
@@ -751,8 +747,8 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 
 .mn__promo {
   padding: 5px 10px;
-  background: var(--gradient-accent);
-  color: #fff;
+  background: var(--pri);
+  color: var(--on-pri);
   border: none;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -765,7 +761,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   transition: all 0.15s;
 }
 
-.mn__promo:hover:not(:disabled) { filter: brightness(1.15); }
+.mn__promo:hover:not(:disabled) { background: var(--prih); }
 .mn__promo:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .mn__acts {
@@ -781,8 +777,8 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   gap: 1rem;
   width: 100%;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--glass-border);
-  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--bd);
+  background: var(--bg);
   border-radius: var(--radius-lg);
 }
 
@@ -796,19 +792,19 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
+  color: var(--tx3);
   font-weight: 700;
 }
 
 .op-panel__env {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: var(--tx);
 }
 
 .op-panel__next {
   font-size: 0.82rem;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .op-panel__btn {
@@ -819,8 +815,8 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   padding: 0.85rem 1.25rem;
   border: none;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -830,7 +826,7 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
 
 .op-panel__btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.08);
+  background: var(--prih);
 }
 
 .op-panel__btn:disabled {
@@ -845,19 +841,19 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   top: calc(8px + 28px);
   bottom: -8px;
   width: 2.5px;
-  background: var(--text-muted);
+  background: var(--tx3);
   opacity: 0.25;
   border-radius: 2px;
   transition: all var(--transition-fast);
 }
 
 .mn__line--completed {
-  background: var(--accent-emerald);
+  background: var(--on);
   opacity: 1;
 }
 
 .mn__line--active {
-  background: var(--accent-indigo);
+  background: var(--pri);
   opacity: 1;
 }
 

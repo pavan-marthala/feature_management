@@ -35,7 +35,7 @@ public class R2dbcConfig {
 
     @Bean
     public BeforeConvertCallback<EnvironmentEntity> environmentIdCallback() {
-        return (entity, table) -> {
+        return (entity, _) -> {
             if (entity.getId() == null) {
                 entity.setId(UUID.randomUUID());
             }
@@ -45,7 +45,7 @@ public class R2dbcConfig {
 
     @Bean
     public BeforeConvertCallback<FeatureEntity> featureIdCallback() {
-        return (entity, table) -> {
+        return (entity, _) -> {
             if (entity.getId() == null) {
                 entity.setId(UUID.randomUUID());
             }

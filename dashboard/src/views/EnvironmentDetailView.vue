@@ -139,7 +139,7 @@ function copyId() {
     </template>
 
     <Modal :show="showDeleteModal" title="Delete Environment" size="sm" @close="showDeleteModal = false">
-      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+      <p style="color: var(--tx2); font-size: 0.9rem;">
         Are you sure you want to delete <strong>{{ env?.name }}</strong>? This cannot be undone.
       </p>
       <template #footer>
@@ -180,7 +180,7 @@ function copyId() {
   gap: 6px;
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.85rem;
   font-family: inherit;
   cursor: pointer;
@@ -189,7 +189,7 @@ function copyId() {
   width: fit-content;
 }
 
-.back-btn:hover { color: var(--accent-cyan); }
+.back-btn:hover { color: var(--pritx); }
 
 .detail-header {
   display: flex;
@@ -209,11 +209,11 @@ function copyId() {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
 }
 
 .detail-header__name {
@@ -222,7 +222,7 @@ function copyId() {
 }
 
 .detail-header__desc {
-  color: var(--text-secondary);
+  color: var(--tx2);
   font-size: 0.9rem;
   margin-top: 6px;
 }
@@ -262,7 +262,7 @@ function copyId() {
 .metadata-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tx3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -284,11 +284,11 @@ function copyId() {
 }
 
 .metadata-value--copyable:hover {
-  color: var(--accent-cyan);
+  color: var(--pritx);
 }
 
-.copy-icon { color: var(--text-muted); }
-.copy-icon--success { color: var(--accent-emerald); }
+.copy-icon { color: var(--tx3); }
+.copy-icon--success { color: var(--on); }
 
 .owners-list {
   display: flex;
@@ -301,8 +301,8 @@ function copyId() {
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-full);
   font-size: 0.8rem;
 }
@@ -311,13 +311,13 @@ function copyId() {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.65rem;
   font-weight: 600;
-  color: white;
+  color: var(--on-pri);
 }
 
 .owner-remove-btn {
@@ -329,15 +329,15 @@ function copyId() {
   border-radius: 50%;
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   transition: all var(--transition-fast);
   margin-left: 2px;
 }
 
 .owner-remove-btn:hover {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
+  background: var(--dbg);
+  color: var(--dtx);
 }
 
 .owners-header {
@@ -352,7 +352,7 @@ function copyId() {
 }
 
 .no-data {
-  color: var(--text-muted);
+  color: var(--tx3);
   font-size: 0.85rem;
 }
 
@@ -371,40 +371,42 @@ function copyId() {
 }
 
 .btn--ghost {
-  background: var(--glass-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--bd2);
 }
 
 .btn--ghost:hover {
-  background: var(--glass-bg-hover);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .btn--danger {
-  background: rgba(251, 113, 133, 0.15);
-  color: var(--accent-rose);
-  border: 1px solid rgba(251, 113, 133, 0.2);
+  background: var(--dbg);
+  color: var(--dtx);
+  border: 1px solid var(--dbg);
 }
 
 .btn--danger:hover {
-  background: rgba(251, 113, 133, 0.25);
+  filter: brightness(0.95);
 }
 
 .btn--primary {
-  background: var(--gradient-accent);
-  color: white;
+  background: var(--pri);
+  color: var(--on-pri);
   border: none;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  background: var(--prih);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .btn--primary:disabled {
-  opacity: 0.6;
+  background: var(--bd);
+  color: var(--tx3);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -425,23 +427,24 @@ function copyId() {
 .form-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tx2);
 }
 
 .form-input {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  color: var(--text-primary);
+  color: var(--tx);
   font-family: inherit;
   font-size: 0.95rem;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-input:focus {
-  outline: none;
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.15);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 </style>

@@ -64,8 +64,8 @@ function isActive(item: { to: string }) {
         <div class="sidebar__logo">
           <div class="sidebar__logo-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
-              <g fill="#fff">
-                <path fill-opacity="0" stroke="#fff" stroke-dasharray="54" stroke-linecap="round"
+              <g fill="currentColor">
+                <path fill-opacity="0" stroke="currentColor" stroke-dasharray="54" stroke-linecap="round"
                   stroke-linejoin="round" stroke-width="2"
                   d="M12 7h5c2.76 0 5 2.24 5 5c0 2.76 -2.24 5 -5 5h-10c-2.76 0 -5 -2.24 -5 -5c0 -2.76 2.24 -5 5 -5Z">
                   <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="54;0" />
@@ -157,10 +157,8 @@ function isActive(item: { to: string }) {
   right: 0;
   height: 56px;
   z-index: 50;
-  background: var(--sidebar-bg);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border-bottom: 1px solid var(--glass-border);
+  background: var(--surf);
+  border-bottom: 1px solid var(--bd);
   padding: 0 12px;
   align-items: center;
   gap: 8px;
@@ -170,9 +168,9 @@ function isActive(item: { to: string }) {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--text-primary);
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  color: var(--tx);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -194,10 +192,8 @@ function isActive(item: { to: string }) {
   width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  background: var(--sidebar-bg);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border-right: 1px solid var(--glass-border);
+  background: var(--shellbg);
+  border-right: 1px solid var(--sbd);
   z-index: 100;
   transition: width var(--transition-slow);
   overflow: hidden;
@@ -209,7 +205,7 @@ function isActive(item: { to: string }) {
 
 .sidebar__header {
   padding: 1.25rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--sbd);
 }
 
 .sidebar__logo {
@@ -224,32 +220,29 @@ function isActive(item: { to: string }) {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--gradient-accent);
+  background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-pri);
   flex-shrink: 0;
 }
 
 .sidebar__logo-text {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--tx);
   letter-spacing: -0.02em;
 }
 
 .sidebar__logo-accent {
-  background: var(--gradient-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--pri);
 }
 
 /* Workspace Dropdown in Sidebar */
 .sidebar__workspace-dropdown {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--sbd);
 }
 
 /* Nav */
@@ -268,7 +261,7 @@ function isActive(item: { to: string }) {
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  color: var(--sx);
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
@@ -279,13 +272,13 @@ function isActive(item: { to: string }) {
 }
 
 .sidebar__link:hover {
-  color: var(--text-primary);
-  background: var(--glass-bg-hover);
+  color: var(--tx);
+  background: var(--sxh);
 }
 
 .sidebar__link--active {
-  color: var(--text-primary);
-  background: rgba(34, 211, 238, 0.08);
+  color: var(--tx);
+  background: var(--sact);
 }
 
 .sidebar__link-icon {
@@ -293,7 +286,7 @@ function isActive(item: { to: string }) {
 }
 
 .sidebar__link--active .sidebar__link-icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
 }
 
 .sidebar__link-indicator {
@@ -304,7 +297,7 @@ function isActive(item: { to: string }) {
   width: 3px;
   height: 20px;
   border-radius: 0 4px 4px 0;
-  background: var(--gradient-accent);
+  background: var(--pri);
 }
 
 /* Theme Section */
@@ -317,7 +310,7 @@ function isActive(item: { to: string }) {
 /* Footer */
 .sidebar__footer {
   padding: 0.75rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--sbd);
 }
 
 .sidebar__toggle {
@@ -328,7 +321,7 @@ function isActive(item: { to: string }) {
   background: transparent;
   border: none;
   font-family: inherit;
-  color: var(--text-secondary);
+  color: var(--sx);
   cursor: pointer;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
@@ -349,8 +342,8 @@ function isActive(item: { to: string }) {
 }
 
 .sidebar__toggle:hover {
-  color: var(--text-primary);
-  background: var(--glass-bg-hover);
+  color: var(--tx);
+  background: var(--sxh);
 }
 
 /* ===== Main Area ===== */
@@ -386,7 +379,7 @@ function isActive(item: { to: string }) {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   z-index: 90;
 }

@@ -62,30 +62,31 @@ function clear() {
   position: relative;
   display: flex;
   align-items: center;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--field);
+  border: 1px solid var(--bd2);
   border-radius: var(--radius-md);
   transition: all var(--transition-normal);
   overflow: hidden;
 }
 
 .search-input--focused {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
-  background: var(--glass-bg-hover);
+  border-color: var(--pri);
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  background: var(--field);
 }
 
 .search-input__icon {
   position: absolute;
   left: 12px;
-  color: var(--text-muted);
+  color: var(--tx3);
   pointer-events: none;
   transition: color var(--transition-fast);
   flex-shrink: 0;
 }
 
 .search-input--focused .search-input__icon {
-  color: var(--accent-cyan);
+  color: var(--pri);
 }
 
 .search-input__field {
@@ -93,14 +94,14 @@ function clear() {
   padding: 10px 36px 10px 40px;
   background: none;
   border: none;
-  color: var(--text-primary);
+  color: var(--tx);
   font-size: 0.875rem;
   font-family: inherit;
-  outline: none;
+  outline: none !important;
 }
 
 .search-input__field::placeholder {
-  color: var(--text-muted);
+  color: var(--tx3);
 }
 
 .search-input__clear {
@@ -108,7 +109,7 @@ function clear() {
   right: 8px;
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tx3);
   cursor: pointer;
   padding: 4px;
   border-radius: var(--radius-sm);
@@ -119,7 +120,7 @@ function clear() {
 }
 
 .search-input__clear:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--tx);
+  background: var(--bg);
 }
 </style>
