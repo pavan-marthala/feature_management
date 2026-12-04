@@ -2,6 +2,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEnvironmentStore } from '@/stores/environmentStore'
+import { useUiStore } from '@/stores/uiStore'
 import GlassCard from '@/components/ui/GlassCard.vue'
 import Modal from '@/components/ui/Modal.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
@@ -18,6 +19,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const envStore = useEnvironmentStore()
+const uiStore = useUiStore()
 const showDeleteModal = ref(false)
 const showAddOwnerModal = ref(false)
 const newOwnerName = ref('')
@@ -83,7 +85,7 @@ function copyId() {
           <p class="detail-header__desc">{{ env.description || 'No description provided' }}</p>
         </div>
         <div class="detail-header__actions">
-          <button class="btn btn--ghost" @click="router.push(`/environments/${env.id}/edit`)">
+          <button class="btn btn--ghost" @click="uiStore.openEnvironmentModal(env.id)">
             <Pencil :size="16" /> Edit
           </button>
           <button class="btn btn--danger" @click="showDeleteModal = true">

@@ -348,7 +348,7 @@ function handleEnvironmentChange(event: Event) {
             <div class="feature-card__actions">
               <button
                 class="btn btn--ghost btn--sm"
-                @click="router.push(`/features/${feature.id}/edit`)"
+                @click="uiStore.openFeatureModal(feature.id)"
               >
                 <Pencil :size="14" /> Edit
               </button>

@@ -114,7 +114,7 @@ function onPageChange(page: number) {
             <button
               class="action-btn"
               title="Edit"
-              @click.stop="router.push(`/environments/${env.id}/edit`)"
+              @click.stop="uiStore.openEnvironmentModal(env.id)"
             >
               <Pencil :size="16" />
             </button>

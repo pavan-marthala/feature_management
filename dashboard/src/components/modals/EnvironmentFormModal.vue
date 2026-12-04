@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useEnvironmentStore } from '@/stores/environmentStore'
 import { useUiStore } from '@/stores/uiStore'
 import Modal from '@/components/ui/Modal.vue'
@@ -8,6 +8,8 @@ import { Plus, X } from 'lucide-vue-next'
 const envStore = useEnvironmentStore()
 const uiStore = useUiStore()
 
+const isEdit = computed(() => !!uiStore.editingEnvironmentId)
+
 const name = ref('')
 const description = ref('')
 const owners = ref<string[]>([])
@@ -15,8 +17,27 @@ const newOwner = ref('')
 const submitting = ref(false)
 const errors = ref<Record<string, string>>({})
 
+watch(() => uiStore.environmentModalOpen, async (open) => {
+  if (open) {
+    errors.value = {}
+    if (isEdit.value && uiStore.editingEnvironmentId) {
+      const env = await envStore.fetchEnvironment(uiStore.editingEnvironmentId)
+      if (env) {
+        name.value = env.name
+        description.value = env.description || ''
+        owners.value = env.owners ? [...env.owners] : []
+      }
+    } else {
+      name.value = ''
+      description.value = ''
+      owners.value = []
+      newOwner.value = ''
+    }
+  }
+})
+
 function close() {
-  uiStore.environmentModalOpen = false
+  uiStore.closeEnvironmentModal()
   name.value = ''
   description.value = ''
   owners.value = []
@@ -43,16 +64,30 @@ async function handleSubmit() {
   submitting.value = true
 
   try {
-    const result = await envStore.createEnvironment({
-      name: name.value,
-      description: description.value || undefined,
-      owners: owners.value.length ? owners.value : undefined,
-    })
-    
-    if (result) {
-      // Re-fetch environments to update globally
-      await envStore.fetchEnvironments(0, 100)
+    if (isEdit.value && uiStore.editingEnvironmentId) {
+      await envStore.updateEnvironment(
+        uiStore.editingEnvironmentId,
+        {
+          name: name.value,
+          description: description.value || undefined,
+          owners: owners.value.length ? owners.value : undefined,
+        },
+        envStore.selectedEtag
+      )
+      await envStore.fetchEnvironment(uiStore.editingEnvironmentId)
       close()
+    } else {
+      const result = await envStore.createEnvironment({
+        name: name.value,
+        description: description.value || undefined,
+        owners: owners.value.length ? owners.value : undefined,
+      })
+
+      if (result) {
+        // Re-fetch environments to update globally
+        await envStore.fetchEnvironments(0, 100)
+        close()
+      }
     }
   } catch {
     // Toast already shown via store
@@ -74,7 +109,7 @@ function removeOwner(idx: number) {
 </script>
 
 <template>
-  <Modal :show="uiStore.environmentModalOpen" title="Create Environment" size="md" @close="close">
+  <Modal :show="uiStore.environmentModalOpen" :title="isEdit ? 'Edit Environment' : 'Create Environment'" size="md" @close="close">
     <form @submit.prevent="handleSubmit" class="form">
       <div class="form-group">
         <label class="form-label" for="env-name">Environment Name *</label>
@@ -131,7 +166,7 @@ function removeOwner(idx: number) {
     <template #footer>
       <button type="button" class="btn btn--ghost" @click="close">Cancel</button>
       <button type="button" class="btn btn--primary" @click="handleSubmit" :disabled="submitting">
-        {{ submitting ? 'Creating...' : 'Create Environment' }}
+        {{ submitting ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save Changes' : 'Create Environment') }}
       </button>
     </template>
   </Modal>

@@ -15,6 +15,7 @@ export const useUiStore = defineStore('ui', () => {
   const workspaceModalOpen = ref(false)
   const environmentModalOpen = ref(false)
   const editingFeatureId = ref<string | null>(null)
+  const editingEnvironmentId = ref<string | null>(null)
 
   function openFeatureModal(id: string | null = null) {
     editingFeatureId.value = id
@@ -24,6 +25,16 @@ export const useUiStore = defineStore('ui', () => {
   function closeFeatureModal() {
     featureModalOpen.value = false
     editingFeatureId.value = null
+  }
+
+  function openEnvironmentModal(id: string | null = null) {
+    editingEnvironmentId.value = id
+    environmentModalOpen.value = true
+  }
+
+  function closeEnvironmentModal() {
+    environmentModalOpen.value = false
+    editingEnvironmentId.value = null
   }
 
   function toggleSidebar() {
@@ -87,8 +98,11 @@ export const useUiStore = defineStore('ui', () => {
     workspaceModalOpen,
     environmentModalOpen,
     editingFeatureId,
+    editingEnvironmentId,
     openFeatureModal,
     closeFeatureModal,
+    openEnvironmentModal,
+    closeEnvironmentModal,
     toggleSidebar,
     addToast,
     removeToast,

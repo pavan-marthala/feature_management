@@ -28,6 +28,7 @@ import type { Feature } from '@/types'
 import PipelineVisualization from '@/components/pipeline/PipelineVisualization.vue'
 import SideDrawer from '@/components/ui/SideDrawer.vue'
 import { useWorkflowStore } from '@/stores/workflowStore'
+import { useUiStore } from '@/stores/uiStore'
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr)
@@ -44,6 +45,7 @@ const route = useRoute()
 const router = useRouter()
 const featureStore = useFeatureStore()
 const workflowStore = useWorkflowStore()
+const uiStore = useUiStore()
 const showDeleteModal = ref(false)
 const showAddOwnerModal = ref(false)
 const showHistoryDrawer = ref(false)
@@ -160,7 +162,7 @@ async function openHistory() {
           <button class="btn btn--ghost" @click="openHistory">
             <History :size="16" /> History
           </button>
-          <button class="btn btn--ghost" @click="router.push(`/features/${feature.id}/edit`)">
+          <button class="btn btn--ghost" @click="uiStore.openFeatureModal(feature.id)">
             <Pencil :size="16" /> Edit
           </button>
           <button class="btn btn--danger" @click="showDeleteModal = true">
