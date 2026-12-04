@@ -3,10 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useEnvironmentStore } from '@/stores/environmentStore'
 import { environmentService } from '@/services/environmentService'
-import GlassCard from '@/components/ui/GlassCard.vue'
-import {
-  Layers, Plus, Check, Trash2, Loader2, AlertCircle,
-} from 'lucide-vue-next'
+import { Plus, Check, X, Loader2, AlertCircle, ArrowRight } from 'lucide-vue-next'
 
 const emit = defineEmits<{ next: [] }>()
 const onboarding = useOnboardingStore()
@@ -115,348 +112,426 @@ function handleNext() {
   }
   emit('next')
 }
+
+function dotColor(name: string) {
+  if (name === 'dev') return 'var(--tx3)'
+  if (name === 'staging') return 'var(--pri)'
+  if (name === 'prod') return 'var(--tx)'
+  return 'var(--on)'
+}
 </script>
 
 <template>
-  <div class="step-env">
-    <div class="step-env__left animate-fadeInUp">
-      <h2 class="step-env__title">
-        <Layers :size="24" class="step-env__title-icon" />
-        Set up your environments
-      </h2>
-      <p class="step-env__desc">
-        Environments are deployment targets like dev, staging, and production.
-        They're shared across all workspaces.
-      </p>
+  <section class="step-env">
+    <div class="eb">Step 2 of 7</div>
+    <h1 class="h1">Set up your environments</h1>
+    <p class="lead">
+      Environments are deployment targets like dev, staging, and production.
+      They're shared across all workspaces.
+    </p>
 
-      <!-- Presets -->
-      <div class="step-env__presets">
-        <p class="step-env__label">Quick create</p>
-        <div class="step-env__preset-row">
-          <button
-            v-for="preset in presets"
-            :key="preset.name"
-            class="preset-btn"
-            :class="{ 'preset-btn--created': preset.created, 'preset-btn--loading': preset.creating }"
-            :disabled="preset.created || preset.creating"
-            @click="createPreset(preset)"
-          >
-            <span class="preset-btn__dot" :style="{ background: preset.color }" />
-            <span class="preset-btn__name">{{ preset.name }}</span>
-            <Loader2 v-if="preset.creating" :size="14" class="preset-btn__spinner" />
-            <Check v-else-if="preset.created" :size="14" class="preset-btn__check" />
-            <Plus v-else :size="14" />
-          </button>
-        </div>
-      </div>
-
-      <!-- Custom -->
-      <div class="step-env__custom">
-        <p class="step-env__label">Or add custom</p>
-        <form class="step-env__custom-form" @submit.prevent="createCustom">
-          <input
-            v-model="customName"
-            type="text"
-            placeholder="e.g., qa, canary, preview"
-            class="step-env__input"
-            :disabled="customCreating"
-          />
-          <button type="submit" class="btn btn--sm btn--primary" :disabled="customCreating || !customName.trim()">
-            <Loader2 v-if="customCreating" :size="14" class="spin" />
-            <Plus v-else :size="14" />
-            Add
-          </button>
-        </form>
-      </div>
-
-      <!-- Validation -->
-      <div v-if="errorMsg" class="step-env__error">
-        <AlertCircle :size="14" />
-        {{ errorMsg }}
-      </div>
-
-      <!-- Next -->
-      <button class="btn btn--primary step-env__next" :disabled="!canProceed()" @click="handleNext">
-        Continue — Create Workspace
+    <span class="lab">Quick create</span>
+    <div class="tiles">
+      <button
+        v-for="preset in presets"
+        :key="preset.name"
+        type="button"
+        class="tile"
+        :class="{ sel: preset.created }"
+        :aria-pressed="preset.created"
+        :disabled="preset.created || preset.creating"
+        @click="createPreset(preset)"
+      >
+        <span class="tile__top">
+          <span class="dot" :style="{ background: preset.color }" />
+          <span class="mono tile__name">{{ preset.name }}</span>
+          <Loader2 v-if="preset.creating" :size="16" class="spin tile__icon-muted" />
+          <Check v-else-if="preset.created" :size="18" :stroke-width="2.5" class="tile__icon-on" />
+          <Plus v-else :size="18" class="tile__icon-muted" />
+        </span>
+        <span class="tile__desc">{{ preset.description }}</span>
       </button>
-      <p v-if="!canProceed()" class="step-env__req">
-        Create at least 2 environments to continue
-      </p>
     </div>
 
-    <!-- Right panel: live list -->
-    <div class="step-env__right animate-fadeInUp stagger-1">
-      <GlassCard>
-        <div class="env-list-header">
-          <h3>Created Environments</h3>
-          <span class="env-count">{{ createdEnvs.length }}</span>
-        </div>
-        <div v-if="createdEnvs.length === 0" class="env-list-empty">
-          <Layers :size="32" class="env-list-empty__icon" />
-          <p>No environments yet</p>
-        </div>
-        <TransitionGroup v-else name="env-item" tag="div" class="env-list">
-          <div v-for="env in createdEnvs" :key="env.id" class="env-list__item">
-            <div class="env-list__info">
-              <span class="env-list__dot" />
-              <span class="env-list__name">{{ env.name }}</span>
-            </div>
-            <button class="env-list__remove" @click="removeEnv(env)" title="Remove">
-              <Trash2 :size="14" />
-            </button>
-          </div>
-        </TransitionGroup>
-      </GlassCard>
+    <label class="lab" for="envc">Or add a custom environment</label>
+    <form class="custom-form" @submit.prevent="createCustom">
+      <input
+        id="envc"
+        v-model="customName"
+        type="text"
+        class="inp"
+        placeholder="e.g., qa, canary, preview"
+        :disabled="customCreating"
+      />
+      <button
+        type="submit"
+        class="btn btn-s"
+        :disabled="customCreating || !customName.trim()"
+      >
+        <Loader2 v-if="customCreating" :size="16" class="spin" />
+        <Plus v-else :size="16" />
+        Add
+      </button>
+    </form>
+
+    <div class="card env-list-card">
+      <div class="env-list-header">
+        <span class="env-list-title">Created environments</span>
+        <span class="badge bpri">{{ createdEnvs.length }}</span>
+      </div>
+      <div v-if="createdEnvs.length === 0" class="env-list-empty">
+        No environments yet
+      </div>
+      <div v-else class="env-chips">
+        <span v-for="env in createdEnvs" :key="env.id" class="chip sel env-chip">
+          <span class="dot-sm" :style="{ background: dotColor(env.name) }" />
+          <span class="mono">{{ env.name }}</span>
+          <button
+            type="button"
+            class="ib env-chip__remove"
+            :aria-label="`Remove ${env.name}`"
+            title="Remove"
+            @click="removeEnv(env)"
+          >
+            <X :size="14" />
+          </button>
+        </span>
+      </div>
     </div>
-  </div>
+
+    <div v-if="errorMsg" class="err-msg">
+      <AlertCircle :size="16" />
+      {{ errorMsg }}
+    </div>
+
+    <div class="brow">
+      <button
+        type="button"
+        class="btn btn-p"
+        :disabled="!canProceed()"
+        @click="handleNext"
+      >
+        Continue to workflow
+        <ArrowRight :size="18" />
+      </button>
+    </div>
+    <p v-if="!canProceed()" class="hint">
+      Create at least 2 environments to continue
+    </p>
+  </section>
 </template>
 
 <style scoped>
-.step-env {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 3rem;
-  align-items: start;
+.eb {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ontx);
+  margin-bottom: 12px;
 }
 
-.step-env__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: -0.02em;
+.h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--tx);
 }
 
-.step-env__title-icon { color: var(--on); }
-
-.step-env__desc {
-  color: var(--tx2);
-  font-size: 0.95rem;
+.lead {
+  margin: 0 0 32px;
+  font-size: 17px;
   line-height: 1.6;
-  margin-top: 8px;
+  color: var(--tx2);
+  max-width: 60ch;
 }
 
-.step-env__label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--tx3);
-  margin-bottom: 8px;
+.lab {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tx2);
+  margin: 0 0 8px;
+  display: block;
 }
 
-.step-env__presets { margin-top: 2rem; }
-
-.step-env__preset-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-.preset-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.tile {
+  font: inherit;
+  text-align: left;
   background: var(--surf);
   border: 1px solid var(--bd2);
-  border-radius: var(--radius-md);
-  color: var(--tx);
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: inherit;
+  border-radius: 14px;
+  padding: 16px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  color: var(--tx);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
-.preset-btn:hover:not(:disabled) {
-  background: var(--bg);
+.tile:hover:not(:disabled) {
   border-color: var(--pri);
-  color: var(--pritx);
 }
 
-.preset-btn--created {
+.tile.sel {
   border-color: var(--pri);
   background: var(--pribg);
-  color: var(--pritx);
+  box-shadow: 0 0 0 1px var(--pri);
   cursor: default;
 }
 
-.preset-btn__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.preset-btn__check { color: var(--on); }
-
-.preset-btn__spinner { animation: spin 1s linear infinite; }
-
-.step-env__custom { margin-top: 1.5rem; }
-
-.step-env__custom-form {
+.tile__top {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.step-env__input {
+.tile__name {
+  font-size: 16px;
   flex: 1;
-  padding: 10px 14px;
-  background: var(--field);
-  border: 1px solid var(--bd2);
-  border-radius: var(--radius-md);
-  color: var(--tx);
-  font-family: inherit;
-  font-size: 0.85rem;
 }
 
-.step-env__input:focus {
-  border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+.tile__desc {
+  font-size: 13px;
+  color: var(--tx2);
 }
 
-.step-env__error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 1rem;
-  color: var(--dtx);
-  font-size: 0.8rem;
+.tile__icon-on {
+  color: var(--ontx);
 }
 
-.step-env__next {
-  margin-top: 2rem;
-  padding: 12px 28px;
-  font-size: 0.9rem;
-}
-
-.step-env__req {
-  margin-top: 6px;
-  font-size: 0.75rem;
+.tile__icon-muted {
   color: var(--tx3);
 }
 
-/* Right panel */
-.env-list-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
 }
 
-.env-list-header h3 {
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.env-count {
-  background: var(--pri);
-  color: var(--on-pri);
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-}
-
-.env-list-empty {
-  text-align: center;
-  padding: 2rem 1rem;
-  color: var(--tx3);
-}
-
-.env-list-empty__icon { opacity: 0.3; margin-bottom: 8px; }
-
-.env-list { display: flex; flex-direction: column; gap: 6px; }
-
-.env-list__item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  background: var(--bg);
-  border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
-}
-
-.env-list__item:hover { background: var(--bd); }
-
-.env-list__info { display: flex; align-items: center; gap: 10px; }
-
-.env-list__dot {
+.dot-sm {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--on);
+  flex: none;
 }
 
-.env-list__name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: monospace;
+.custom-form {
+  display: flex;
+  gap: 8px;
+  max-width: 520px;
 }
 
-.env-list__remove {
-  background: none;
-  border: none;
+.inp {
+  font: inherit;
+  font-size: 15px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--bd2);
+  background: var(--field);
+  color: var(--tx);
+  padding: 0 14px;
+  width: 100%;
+}
+
+.inp::placeholder {
   color: var(--tx3);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  opacity: 0;
-  transition: all var(--transition-fast);
 }
 
-.env-list__item:hover .env-list__remove { opacity: 1; }
-.env-list__remove:hover { color: var(--dtx); background: var(--dbg); }
-
-/* Transitions */
-.env-item-enter-active { transition: all 0.3s ease-out; }
-.env-item-leave-active { transition: all 0.2s ease-in; }
-.env-item-enter-from { opacity: 0; transform: translateX(20px); }
-.env-item-leave-to { opacity: 0; transform: translateX(-20px); }
-
-/* Shared btn styles */
 .btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 0 20px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+  flex: none;
 }
 
-.btn--primary {
+.btn-p {
   background: var(--pri);
   color: var(--on-pri);
-  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn-p:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
-.btn--primary:disabled {
+.btn-p:disabled {
   background: var(--bd);
   color: var(--tx3);
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
-.btn--sm { padding: 10px 16px; font-size: 0.8rem; }
+.btn-s {
+  background: var(--surf);
+  color: var(--tx);
+  border-color: var(--bd2);
+}
 
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
+.btn-s:hover:not(:disabled) {
+  border-color: var(--pri);
+  color: var(--pritx);
+}
 
-@media (max-width: 768px) {
-  .step-env { grid-template-columns: 1fr; }
-  .step-env__title { font-size: 1.3rem; }
+.btn-s:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+}
+
+.env-list-card {
+  margin-top: 28px;
+  padding: 16px 20px;
+}
+
+.env-list-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.env-list-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--tx);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bpri {
+  background: var(--pribg);
+  color: var(--pritx);
+}
+
+.env-list-empty {
+  font-size: 14px;
+  color: var(--tx3);
+}
+
+.env-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip.sel {
+  background: var(--pribg);
+  border-color: var(--pri);
+  color: var(--pritx);
+}
+
+.env-chip {
+  cursor: default;
+}
+
+.ib {
+  border: 0;
+  background: transparent;
+  color: var(--pritx);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.env-chip__remove {
+  width: 20px;
+  height: 20px;
+}
+
+.env-chip__remove:hover {
+  color: var(--dtx);
+}
+
+.err-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--dtx);
+  font-size: 14px;
+}
+
+.brow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hint {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .h1 {
+    font-size: 30px;
+  }
 }
 </style>

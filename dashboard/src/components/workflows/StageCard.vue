@@ -287,8 +287,7 @@ const typeLabel = computed(() => {
 
 .premium-select:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   background: var(--field);
 }
 
@@ -321,8 +320,7 @@ const typeLabel = computed(() => {
 
 .premium-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .config-hint {

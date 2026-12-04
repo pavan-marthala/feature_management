@@ -56,7 +56,10 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
       class="theme-selector__trigger"
       :class="[
         `theme-selector__trigger--${variant || 'default'}`,
-        { 'theme-selector__trigger--active': isOpen }
+        {
+          'theme-selector__trigger--active': isOpen,
+          'theme-selector__trigger--collapsed': variant === 'sidebar' && collapsed
+        }
       ]"
       title="Select theme"
       @click="toggleDropdown"
@@ -99,6 +102,7 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
 
 .theme-selector__trigger {
   display: flex;
+  align-items: center;
   cursor: pointer;
   transition: all var(--transition-fast);
   font-family: inherit;
@@ -122,6 +126,12 @@ const options: { value: ThemeMode; label: string; icon: any }[] = [
   border-radius: var(--radius-md);
   gap: 12px;
   color: var(--sx);
+}
+
+.theme-selector__trigger--collapsed {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
 }
 
 .theme-selector__icon-wrapper {

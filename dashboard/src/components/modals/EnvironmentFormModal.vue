@@ -206,8 +206,7 @@ function removeOwner(idx: number) {
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   box-shadow: none;
 }
 

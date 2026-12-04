@@ -445,8 +445,7 @@ function copyId() {
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   box-shadow: none;
 }
 </style>

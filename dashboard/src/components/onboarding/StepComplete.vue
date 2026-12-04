@@ -6,9 +6,8 @@ import { useEnvironmentStore } from '@/stores/environmentStore'
 import { useWorkspaceStore } from '@/stores/workspaceStore'
 import { workflowService } from '@/services/workflowService'
 import { featureService } from '@/services/featureService'
-import GlassCard from '@/components/ui/GlassCard.vue'
 import {
-  PartyPopper, Layers, FolderKanban, Flag, ArrowRight, Loader2, Check, GitBranch,
+  Layers, FolderKanban, Flag, ArrowRight, Loader2, Check, GitBranch,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -67,10 +66,10 @@ async function handlePromote() {
 
 async function goToDashboard() {
   onboarding.completeOnboarding()
-  
+
   // Ensure workspaces are loaded so we can auto-select the new one
   await workspaceStore.initActiveWorkspace()
-  
+
   const wsId = onboarding.createdWorkspaceId
   if (wsId) {
     const ws = workspaceStore.workspaces.find(w => w.id === wsId)
@@ -78,328 +77,371 @@ async function goToDashboard() {
       workspaceStore.switchWorkspace(ws)
     }
   }
-  
+
   router.push('/features')
 }
 </script>
 
 <template>
-  <div class="step-done">
-    <div class="step-done__hero animate-fadeInUp">
-      <!-- Confetti particles (CSS) -->
-      <div class="confetti-wrapper">
-        <div v-for="i in 20" :key="i" class="confetti-piece" :style="{ '--i': i }" />
+  <section class="step-done">
+    <span class="done-badge">
+      <Check :size="28" :stroke-width="2.25" />
+    </span>
+    <h1 class="h1">You're all set!</h1>
+    <p class="lead">Your workspace is ready. Here's what you've built:</p>
+
+    <div class="tiles summary-tiles">
+      <div class="card summary-card">
+        <div class="summary-card__head summary-card__head--pri">
+          <Layers :size="18" />
+          <span>Environments</span>
+        </div>
+        <div class="summary-card__val">{{ onboarding.createdEnvironmentIds.length }} created</div>
       </div>
 
-      <PartyPopper :size="48" class="step-done__icon" />
-      <h2 class="step-done__title">You're all set!</h2>
-      <p class="step-done__subtitle">Your workspace is ready. Here's what you've built:</p>
+      <div class="card summary-card">
+        <div class="summary-card__head summary-card__head--pri">
+          <GitBranch :size="18" />
+          <span>Workflow</span>
+        </div>
+        <div class="summary-card__val">{{ workflowName }}</div>
+      </div>
+
+      <div class="card summary-card">
+        <div class="summary-card__head summary-card__head--pri">
+          <FolderKanban :size="18" />
+          <span>Workspace</span>
+        </div>
+        <div class="summary-card__val">{{ workspaceName }}</div>
+      </div>
+
+      <div class="card summary-card">
+        <div class="summary-card__head summary-card__head--on">
+          <Flag :size="18" />
+          <span>Feature</span>
+        </div>
+        <div class="summary-card__val">{{ featureName || 'Feature' }}</div>
+        <div class="summary-card__sub">Created in {{ stages[0]?.name || 'dev' }}</div>
+      </div>
     </div>
 
-    <!-- Summary cards -->
-    <div class="step-done__cards animate-fadeInUp stagger-1">
-      <GlassCard class="summary-card">
-        <Layers :size="20" class="summary-card__icon summary-card__icon--green" />
-        <h4>Environments</h4>
-        <p>{{ onboarding.createdEnvironmentIds.length }} created</p>
-      </GlassCard>
-      <GlassCard class="summary-card">
-        <GitBranch :size="20" class="summary-card__icon summary-card__icon--indigo" />
-        <h4>{{ workflowName }}</h4>
-        <p>Workflow ready</p>
-      </GlassCard>
-      <GlassCard class="summary-card">
-        <FolderKanban :size="20" class="summary-card__icon summary-card__icon--cyan" />
-        <h4>{{ workspaceName }}</h4>
-        <p>Workspace ready</p>
-      </GlassCard>
-      <GlassCard class="summary-card">
-        <Flag :size="20" class="summary-card__icon summary-card__icon--amber" />
-        <h4>{{ featureName || 'Feature' }}</h4>
-        <p>Created in {{ stages[0]?.name || 'dev' }}</p>
-      </GlassCard>
-    </div>
-
-    <!-- Promotion CTA -->
-    <GlassCard v-if="stages.length >= 2" class="promo-card animate-fadeInUp stagger-2" gradient>
-      <h3 class="promo-card__title">Ready to promote your feature?</h3>
-
-      <!-- Mini pipeline -->
-      <div class="mini-pipeline">
-        <div v-for="(stage, idx) in stages" :key="idx" class="mini-pipeline__stage"
-          :class="{ 'mini-pipeline__stage--active': stage.promoted }">
-          <div class="mini-pipeline__dot">
-            <Check v-if="stage.promoted" :size="12" />
-          </div>
-          <span class="mini-pipeline__name">{{ stage.name }}</span>
-          <div v-if="idx < stages.length - 1" class="mini-pipeline__line"
-            :class="{ 'mini-pipeline__line--filled': stages[idx + 1]?.promoted }" />
+    <div v-if="stages.length >= 2" class="card promo-card">
+      <div class="promo-card__head">
+        <div>
+          <h2 class="promo-card__title">Ready to promote your feature?</h2>
+          <p class="promo-card__sub">Move it one stage at a time through your pipeline.</p>
+        </div>
+        <div>
+          <button
+            v-if="!promoted"
+            type="button"
+            class="btn btn-s"
+            :disabled="promoting"
+            @click="handlePromote"
+          >
+            <Loader2 v-if="promoting" :size="16" class="spin" />
+            <template v-else>
+              Promote to {{ stages[1]?.name || 'next stage' }}
+              <ArrowRight :size="16" />
+            </template>
+          </button>
+          <span v-else class="badge bon promo-done-badge">
+            <Check :size="16" />
+            Successfully promoted to {{ stages[1]?.name }}!
+          </span>
         </div>
       </div>
 
-      <button v-if="!promoted" class="btn btn--primary promo-card__cta" :disabled="promoting" @click="handlePromote">
-        <Loader2 v-if="promoting" :size="16" class="spin" />
-        <template v-else>
-          Promote to {{ stages[1]?.name || 'next stage' }}
-          <ArrowRight :size="16" />
-        </template>
-      </button>
-      <div v-else class="promo-card__success">
-        <Check :size="18" />
-        Successfully promoted to {{ stages[1]?.name }}!
+      <!-- Metro-line mini pipeline -->
+      <div class="plx-scroll">
+        <div class="plx-row">
+          <template v-for="(stage, idx) in stages" :key="idx">
+            <div class="plx-st">
+              <span
+                class="plx-dot"
+                :class="{
+                  'plx-dot--done': stage.promoted,
+                  'plx-dot--todo': !stage.promoted,
+                }"
+              >
+                <Check v-if="stage.promoted" :size="13" :stroke-width="3" />
+                <span v-else>{{ idx + 1 }}</span>
+              </span>
+              <div class="plx-info">
+                <span class="plx-name">{{ stage.name }}</span>
+                <span class="plx-sub">{{ stage.promoted ? 'Live' : 'Not yet' }}</span>
+              </div>
+            </div>
+            <div
+              v-if="idx < stages.length - 1"
+              class="plx-seg"
+              :class="{ dn: stages[idx + 1]?.promoted }"
+            />
+          </template>
+        </div>
       </div>
-    </GlassCard>
+    </div>
 
-    <!-- Go to dashboard -->
-    <button class="btn btn--primary step-done__dashboard animate-fadeInUp stagger-3" @click="goToDashboard">
-      Go to Dashboard
-      <ArrowRight :size="16" />
-    </button>
-  </div>
+    <div class="done-cta">
+      <button type="button" class="btn btn-p done-btn" @click="goToDashboard">
+        Go to Dashboard
+        <ArrowRight :size="18" />
+      </button>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.step-done {
-  display: flex;
-  flex-direction: column;
+.done-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--onbg);
+  color: var(--ontx);
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  gap: 2rem;
+  justify-content: center;
+  margin-bottom: 20px;
 }
 
-.step-done__hero {
-  position: relative;
-}
-
-.step-done__icon {
-  color: var(--wtx);
-  margin-bottom: 0.5rem;
-}
-
-.step-done__title {
-  font-size: 2.25rem;
-  font-weight: 800;
+.h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
   letter-spacing: -0.03em;
+  color: var(--tx);
 }
 
-.step-done__subtitle {
+.lead {
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.6;
   color: var(--tx2);
-  font-size: 1rem;
-  margin-top: 8px;
+  max-width: 60ch;
 }
 
-/* Summary cards */
-.step-done__cards {
+.tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  width: 100%;
-  max-width: 720px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.summary-tiles {
+  margin-bottom: 32px;
+}
+
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 24px;
 }
 
 .summary-card {
+  padding: 18px;
+}
+
+.summary-card__head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  text-align: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.summary-card h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.summary-card p {
-  font-size: 0.75rem;
-  color: var(--tx3);
-}
-
-.summary-card__icon--green {
-  color: var(--on);
-}
-
-.summary-card__icon--cyan {
-  color: var(--pri);
-}
-
-.summary-card__icon--indigo {
+.summary-card__head--pri {
   color: var(--pritx);
 }
 
-.summary-card__icon--amber {
-  color: var(--wtx);
+.summary-card__head--on {
+  color: var(--ontx);
 }
 
-/* Promotion card */
-.promo-card {
-  width: 100%;
-  max-width: 640px;
-  padding: 2rem !important;
+.summary-card__val {
+  font-weight: 600;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+
+.summary-card__sub {
+  font-size: 13px;
+  color: var(--tx3);
+  margin-top: 2px;
+}
+
+.promo-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
 .promo-card__title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tx);
 }
 
-/* Mini pipeline */
-.mini-pipeline {
-  display: flex;
+.promo-card__sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tx2);
+}
+
+.promo-done-badge {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.badge {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0;
-  margin-bottom: 1.5rem;
+  gap: 6px;
+  border-radius: 12px;
+  font-weight: 500;
 }
 
-.mini-pipeline__stage {
+.bon {
+  background: var(--onbg);
+  color: var(--ontx);
+}
+
+/* Metro-line mini pipeline */
+.plx-scroll {
+  overflow-x: auto;
+  padding: 2px 4px 6px;
+}
+
+.plx-row {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+  padding-top: 6px;
+}
+
+.plx-st {
+  flex: none;
+  width: 104px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  position: relative;
 }
 
-.mini-pipeline__dot {
-  width: 28px;
-  height: 28px;
+.plx-dot {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 2px solid var(--bd2);
+  border: 3px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surf);
-  transition: all 0.3s ease;
-}
-
-.mini-pipeline__stage--active .mini-pipeline__dot {
-  background: var(--onbg);
-  border-color: var(--on);
-  color: var(--ontx);
-  box-shadow: var(--shadow-sm);
-}
-
-.mini-pipeline__name {
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 600;
+  transition: all 0.25s;
+}
+
+.plx-dot--done {
+  background: var(--on);
+  border-color: var(--on);
+  color: var(--on-pri);
+}
+
+.plx-dot--todo {
+  background: var(--surf);
+  border-color: var(--bd2);
   color: var(--tx3);
 }
 
-.mini-pipeline__stage--active .mini-pipeline__name {
-  color: var(--ontx);
-}
-
-.mini-pipeline__line {
-  position: absolute;
-  top: 14px;
-  left: 100%;
-  width: 60px;
-  height: 2px;
-  background: var(--bd);
-  z-index: -1;
-}
-
-.mini-pipeline__line--filled {
-  background: var(--on);
-}
-
-.promo-card__cta {
-  margin: 0 auto;
-}
-
-.promo-card__success {
+.plx-info {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--ontx);
-  font-weight: 600;
-  font-size: 0.9rem;
+  text-align: center;
+  margin-top: 10px;
+  gap: 1px;
 }
 
-.step-done__dashboard {
-  padding: 14px 32px;
-  font-size: 1rem;
+.plx-name {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tx);
 }
 
-/* Confetti */
-.confetti-wrapper {
-  position: absolute;
-  inset: -40px;
-  pointer-events: none;
-  overflow: hidden;
+.plx-sub {
+  font-size: 12px;
+  color: var(--tx3);
 }
 
-.confetti-piece {
-  position: absolute;
-  width: 8px;
-  height: 8px;
+.plx-seg {
+  flex: 1;
+  min-width: 84px;
+  margin-top: 10px;
+  height: 4px;
   border-radius: 2px;
-  top: 50%;
-  left: 50%;
-  animation: confetti-burst 1.5s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.05s);
-  opacity: 0;
+  background: var(--bd);
+  transition: background 0.25s;
 }
 
-.confetti-piece:nth-child(3n) {
-  background: var(--pri);
-}
-
-.confetti-piece:nth-child(3n+1) {
+.plx-seg.dn {
   background: var(--on);
 }
 
-.confetti-piece:nth-child(3n+2) {
-  background: var(--wtx);
+.done-cta {
+  margin-top: 32px;
 }
 
-@keyframes confetti-burst {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(calc((var(--i) - 10) * 15px),
-        calc(-80px + var(--i) * 8px)) rotate(calc(var(--i) * 45deg)) scale(0.5);
-  }
-}
-
-/* Shared */
 .btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 0 20px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-weight: 700;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  border: 1px solid transparent;
 }
 
-.btn--primary {
+.btn-p {
   background: var(--pri);
   color: var(--on-pri);
-  padding: 12px 28px;
-  font-size: 0.9rem;
-  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn-p:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
-.btn--primary:disabled {
-  background: var(--bd);
-  color: var(--tx3);
+.btn-s {
+  background: var(--surf);
+  color: var(--tx);
+  border-color: var(--bd2);
+}
+
+.btn-s:hover:not(:disabled) {
+  border-color: var(--pri);
+  color: var(--pritx);
+}
+
+.btn-s:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: none;
+}
+
+.done-btn {
+  height: 54px;
+  padding: 0 30px;
+  font-size: 16px;
 }
 
 @keyframes spin {
@@ -412,13 +454,9 @@ async function goToDashboard() {
   animation: spin 1s linear infinite;
 }
 
-@media (max-width: 640px) {
-  .step-done__cards {
-    grid-template-columns: 1fr;
-  }
-
-  .mini-pipeline__line {
-    width: 30px;
+@media (max-width: 900px) {
+  .h1 {
+    font-size: 30px;
   }
 }
 </style>

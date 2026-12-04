@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { workflowService } from '@/services/workflowService'
-import GlassCard from '@/components/ui/GlassCard.vue'
+import type { WorkflowBase } from '@/types'
 import {
-  GitBranch, ArrowRight, Loader2, AlertCircle, Layers, Settings, Network,
+  GitBranch, ArrowRight, Loader2, AlertCircle, Layers, Shield, Check,
 } from 'lucide-vue-next'
 
 const emit = defineEmits<{ next: [] }>()
@@ -12,27 +12,73 @@ const onboarding = useOnboardingStore()
 
 const name = ref('')
 const creating = ref(false)
+const loadingExisting = ref(false)
 const errorMsg = ref('')
+const existingWorkflows = ref<WorkflowBase[]>([])
+const existingWorkflow = ref<WorkflowBase | null>(null)
 
 const examples = ['Standard Pipeline', 'Fast Track', 'Hotfix Flow', 'Enterprise Delivery']
+
+onMounted(async () => {
+  loadingExisting.value = true
+  try {
+    const res = await workflowService.getWorkflows(0, 50)
+    existingWorkflows.value = res.items || []
+    const matched =
+      (onboarding.createdWorkflowId
+        ? existingWorkflows.value.find((w) => w.id === onboarding.createdWorkflowId)
+        : undefined) || existingWorkflows.value[0]
+    if (matched?.id) {
+      existingWorkflow.value = matched
+      name.value = matched.name
+      onboarding.setWorkflowId(matched.id)
+      onboarding.setOnboardingStatus('WORKFLOW_CREATED')
+    }
+  } catch {
+    // ignore
+  } finally {
+    loadingExisting.value = false
+  }
+})
 
 function fillExample(example: string) {
   name.value = example
 }
 
+function continueWithExisting() {
+  if (!existingWorkflow.value?.id) return
+  onboarding.setWorkflowId(existingWorkflow.value.id)
+  onboarding.setOnboardingStatus('WORKFLOW_CREATED')
+  emit('next')
+}
+
 async function handleCreate() {
-  if (!name.value.trim()) {
+  const trimmed = name.value.trim()
+  if (!trimmed) {
     errorMsg.value = 'Workflow name is required'
     return
   }
+
+  // If a workflow with this name already exists, reuse it instead of duplicating
+  const duplicate = existingWorkflows.value.find(
+    (w) => w.name.toLowerCase() === trimmed.toLowerCase(),
+  )
+  if (duplicate?.id) {
+    existingWorkflow.value = duplicate
+    onboarding.setWorkflowId(duplicate.id)
+    onboarding.setOnboardingStatus('WORKFLOW_CREATED')
+    emit('next')
+    return
+  }
+
   creating.value = true
   errorMsg.value = ''
   try {
     const wfResultId = await workflowService.createWorkflow({
-      name: name.value.trim(),
+      name: trimmed,
       status: 'DRAFT',
     })
-    
+
     onboarding.setWorkflowId(wfResultId)
     await nextTick()
     onboarding.setOnboardingStatus('WORKFLOW_CREATED')
@@ -50,263 +96,367 @@ async function handleCreate() {
 </script>
 
 <template>
-  <div class="step-wf">
-    <div class="step-wf__form animate-fadeInUp">
-      <h2 class="step-wf__title">
-        <GitBranch :size="24" class="step-wf__title-icon" />
-        Create your workflow
-      </h2>
-      <p class="step-wf__desc">
-        A workflow is a reusable deployment strategy that defines how features propagate across environments.
-        In the next step, you'll map environments to pipeline stages.
-      </p>
+  <section class="step-wf">
+    <div class="eb">Step 3 of 7</div>
+    <h1 class="h1">Create your workflow</h1>
+    <p class="lead">
+      A workflow is a reusable deployment strategy that defines how features propagate across environments.
+      In the next step, you'll map environments to pipeline stages.
+    </p>
 
-      <div class="step-wf__field">
-        <label class="step-wf__label">Workflow Name *</label>
-        <input
-          v-model="name"
-          type="text"
-          class="step-wf__input"
-          placeholder="e.g., Standard Pipeline"
-          :disabled="creating"
-        />
-        <div class="step-wf__examples">
-          <button
-            v-for="ex in examples"
-            :key="ex"
-            class="example-chip"
-            @click="fillExample(ex)"
-            type="button"
-          >
-            {{ ex }}
-          </button>
-        </div>
-      </div>
+    <label class="lab" for="wfn">
+      Workflow name <span class="req">*</span>
+    </label>
+    <input
+      id="wfn"
+      v-model="name"
+      type="text"
+      class="big"
+      placeholder="e.g., Standard Pipeline"
+      :disabled="creating"
+    />
 
-      <div v-if="errorMsg" class="step-wf__error">
-        <AlertCircle :size="14" />
-        {{ errorMsg }}
-      </div>
-
+    <div class="try-row">
+      <span class="try-label">Try:</span>
       <button
-        class="btn btn--primary step-wf__cta"
-        :disabled="creating || !name.trim()"
-        @click="handleCreate"
+        v-for="ex in examples"
+        :key="ex"
+        type="button"
+        class="chip"
+        @click="fillExample(ex)"
       >
-        <Loader2 v-if="creating" :size="16" class="spin" />
-        <template v-else>
-          Create Workflow
-          <ArrowRight :size="16" />
-        </template>
+        {{ ex }}
       </button>
     </div>
 
-    <div class="step-wf__preview animate-fadeInUp stagger-1">
-      <GlassCard gradient>
-        <div class="preview-header">
-          <div class="preview-icon">
-            <GitBranch :size="20" />
-          </div>
-          <h4>{{ name || 'Your Workflow' }}</h4>
+    <div class="card wf-preview">
+      <div class="wf-preview__head">
+        <span class="wf-preview__icon">
+          <GitBranch :size="18" />
+        </span>
+        <div class="wf-preview__meta">
+          <div class="wf-preview__title">{{ name || 'Your Workflow' }}</div>
+          <div class="wf-preview__sub">The deployment lifecycle container for your platform.</div>
         </div>
-        <p class="preview-desc">The deployment lifecycle container for your platform.</p>
-        <div class="preview-items">
-          <div class="preview-item">
-            <Network :size="16" />
-            <span>Propagation Stages</span>
-          </div>
-          <div class="preview-item">
-            <Layers :size="16" />
-            <span>Promotion Rules</span>
-          </div>
-          <div class="preview-item">
-            <Settings :size="16" />
-            <span>Environment Mapping</span>
-          </div>
+      </div>
+      <div class="tiles wf-preview__tiles">
+        <div class="wf-pill">
+          <GitBranch :size="18" class="wf-pill__icon" />
+          <span>Propagation stages</span>
         </div>
-      </GlassCard>
+        <div class="wf-pill">
+          <Shield :size="18" class="wf-pill__icon" />
+          <span>Promotion rules</span>
+        </div>
+        <div class="wf-pill">
+          <Layers :size="18" class="wf-pill__icon" />
+          <span>Environment mapping</span>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <div v-if="existingWorkflow" class="existing-banner">
+      <div class="existing-banner__info">
+        <span class="existing-banner__badge">
+          <Check :size="14" :stroke-width="2.5" />
+          Already created
+        </span>
+        <span class="existing-banner__name">{{ existingWorkflow.name }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-p"
+        @click="continueWithExisting"
+      >
+        Continue
+        <ArrowRight :size="18" />
+      </button>
+    </div>
+
+    <div v-if="errorMsg" class="err-msg">
+      <AlertCircle :size="16" />
+      {{ errorMsg }}
+    </div>
+
+    <div class="brow" v-if="!existingWorkflow || name.trim().toLowerCase() !== existingWorkflow.name.toLowerCase()">
+      <button
+        type="button"
+        class="btn btn-p"
+        :disabled="creating || !name.trim()"
+        @click="handleCreate"
+      >
+        <Loader2 v-if="creating" :size="18" class="spin" />
+        <template v-else>
+          Create Workflow
+          <ArrowRight :size="18" />
+        </template>
+      </button>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.step-wf {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 3rem;
-  align-items: start;
+.eb {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ontx);
+  margin-bottom: 12px;
 }
 
-.step-wf__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: -0.02em;
-}
-
-.step-wf__title-icon { color: var(--pri); }
-
-.step-wf__desc {
-  color: var(--tx2);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-top: 8px;
-}
-
-.step-wf__field { margin-top: 1.5rem; }
-
-.step-wf__label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--tx3);
-  display: block;
-  margin-bottom: 8px;
-}
-
-.step-wf__input {
-  width: 100%;
-  padding: 12px 16px;
-  background: var(--field);
-  border: 1px solid var(--bd2);
-  border-radius: var(--radius-md);
+.h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--tx);
-  font-family: inherit;
-  font-size: 0.9rem;
-  transition: border-color var(--transition-fast);
 }
 
-.step-wf__input:focus {
-  border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+.lead {
+  margin: 0 0 32px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tx2);
+  max-width: 60ch;
 }
 
-.step-wf__examples {
+.lab {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tx2);
+  margin: 0 0 8px;
+  display: block;
+}
+
+.req {
+  color: var(--dtx);
+}
+
+.big {
+  font: inherit;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  height: 64px;
+  border: 0;
+  border-bottom: 2px solid var(--bd2);
+  background: transparent;
+  color: var(--tx);
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+}
+
+.big::placeholder {
+  color: var(--bd2);
+}
+
+.big:focus {
+  outline: none;
+  border-bottom-color: var(--pri);
+}
+
+.try-row {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
   flex-wrap: wrap;
+  margin-top: 16px;
+  align-items: center;
 }
 
-.example-chip {
-  padding: 4px 12px;
-  background: var(--surf);
+.try-label {
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.chip {
+  font: inherit;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
   border: 1px solid var(--bd2);
-  border-radius: var(--radius-full);
+  background: var(--surf);
   color: var(--tx2);
-  font-size: 0.72rem;
-  font-family: inherit;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.example-chip:hover {
-  background: var(--pribg);
+.chip:hover {
   border-color: var(--pri);
   color: var(--pritx);
 }
 
-.step-wf__error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 1rem;
-  color: var(--dtx);
-  font-size: 0.8rem;
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 24px;
 }
 
-.step-wf__cta {
-  margin-top: 2rem;
-  padding: 12px 28px;
-  font-size: 0.9rem;
+.wf-preview {
+  margin-top: 36px;
 }
 
-/* Preview */
-.preview-header {
+.wf-preview__head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
-.preview-icon {
+.wf-preview__icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   background: var(--pri);
-  display: flex;
+  color: var(--on-pri);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--on-pri);
+  flex: none;
 }
 
-.preview-header h4 {
-  font-size: 1.1rem;
-  font-weight: 700;
+.wf-preview__meta {
+  min-width: 0;
 }
 
-.preview-desc {
+.wf-preview__title {
+  font-weight: 600;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+
+.wf-preview__sub {
+  font-size: 13px;
   color: var(--tx3);
-  font-size: 0.8rem;
-  margin-bottom: 1rem;
 }
 
-.preview-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.wf-preview__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
 }
 
-.preview-item {
+.wf-pill {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--tx2);
-  font-size: 0.85rem;
-  padding: 8px 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   background: var(--bg);
-  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--tx);
+}
+
+.wf-pill__icon {
+  color: var(--pritx);
+  flex: none;
+}
+
+.err-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--dtx);
+  font-size: 14px;
+}
+
+.brow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
 }
 
 .btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 0 20px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  border: 1px solid transparent;
 }
 
-.btn--primary {
+.btn-p {
   background: var(--pri);
   color: var(--on-pri);
-  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn-p:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
-.btn--primary:disabled {
+.btn-p:disabled {
   background: var(--bd);
   color: var(--tx3);
   cursor: not-allowed;
-  box-shadow: none;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-@media (max-width: 768px) {
-  .step-wf { grid-template-columns: 1fr; }
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .h1 {
+    font-size: 30px;
+  }
+
+  .big {
+    font-size: 24px;
+  }
+}
+
+.existing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: var(--onbg);
+  border: 1px solid var(--on);
+}
+
+.existing-banner__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.existing-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ontx);
+}
+
+.existing-banner__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
 }
 </style>

@@ -23,6 +23,7 @@ import {
   X,
   Zap,
   ArrowRight,
+  Plus,
 } from 'lucide-vue-next'
 import type { Feature } from '@/types'
 import PipelineVisualization from '@/components/pipeline/PipelineVisualization.vue'
@@ -130,6 +131,77 @@ const currentWorkflow = computed(() => {
   return workflowStore.selectedWorkflow
 })
 
+const jsonOpen = ref(true)
+const copiedJson = ref(false)
+
+function copyJson() {
+  if (!feature.value) return
+  navigator.clipboard.writeText(JSON.stringify(feature.value, null, 2))
+  copiedJson.value = true
+  setTimeout(() => { copiedJson.value = false }, 2000)
+}
+
+const jsonLines = computed(() => {
+  if (!feature.value) return []
+  const raw = JSON.stringify(feature.value, null, 2).split('\n')
+  return raw.map((line) => {
+    const indMatch = line.match(/^(\s*)/)
+    const ind = indMatch?.[1] ?? ''
+    const rest = line.slice(ind.length)
+    const kvMatch = rest.match(/^("[^"]+"):\s*(.+?)(,?)$/)
+    if (kvMatch) {
+      const val = kvMatch[2] ?? ''
+      let cls = ''
+      if (val.startsWith('"')) cls = 'js'
+      else if (val === 'true' || val === 'false' || val === 'null') cls = 'jb'
+      else if (/^-?\d/.test(val)) cls = 'jn'
+      return { ind, hasKey: true, key: kvMatch[1] ?? '', val, cls, comma: kvMatch[3] ?? '' }
+    }
+    const valMatch = rest.match(/^(.+?)(,?)$/)
+    const val = valMatch?.[1] ?? rest
+    let cls = ''
+    if (val.startsWith('"')) cls = 'js'
+    else if (val === 'true' || val === 'false' || val === 'null') cls = 'jb'
+    else if (/^-?\d/.test(val)) cls = 'jn'
+    return { ind, hasKey: false, key: '', val, cls, comma: valMatch?.[2] ?? '' }
+  })
+})
+
+const cronParts = computed(() => {
+  const cron = (feature.value?.configuration as any)?.cron || ''
+  const parts = cron.trim().split(/\s+/)
+  const labels = ['Minute', 'Hour', 'Day', 'Month', 'Weekday']
+  return labels.map((l, i) => ({ l, v: parts[i] || '*' }))
+})
+
+const jwtDisplay = computed(() => {
+  const cfg = feature.value?.configuration as any
+  if (!cfg || cfg.strategy !== 'JWTClaimFeatureStrategy') return null
+  const claims = cfg.claims || {}
+  if (Array.isArray(claims.scopes)) {
+    return { kind: 'scopes' as const, label: 'Scopes', items: claims.scopes as string[] }
+  }
+  if (Array.isArray(claims.roles)) {
+    return { kind: 'roles' as const, label: 'Roles', items: claims.roles as string[] }
+  }
+  if (Array.isArray(claims.claims)) {
+    return {
+      kind: 'claims' as const,
+      label: 'Custom Claims',
+      rows: (claims.claims as Array<{ name: string; value: string }>),
+    }
+  }
+  const entries = Object.entries(claims)
+  return {
+    kind: 'claims' as const,
+    label: 'Claims',
+    rows: entries.map(([n, v]) => ({
+      name: n,
+      value: typeof v === 'string' ? v : JSON.stringify(v),
+    })),
+  }
+})
+
 async function openHistory() {
   await featureStore.fetchPropagationHistory(featureId.value)
   showHistoryDrawer.value = true
@@ -153,7 +225,7 @@ async function openHistory() {
             <h1 class="detail-header__name">{{ feature.name }}</h1>
             <Badge v-bind="getStrategyInfo(feature.configuration?.strategy)" />
             <Badge :label="feature.enabled ? 'Enabled' : 'Disabled'"
-              :variant="feature.enabled ? 'success' : 'danger'" />
+              :variant="feature.enabled ? 'success' : 'default'" />
           </div>
           <p class="detail-header__desc">{{ feature.description || 'No description provided' }}</p>
         </div>
@@ -195,126 +267,184 @@ async function openHistory() {
       </GlassCard>
 
       <!-- Content Grid -->
-      <div class="detail-grid">
+      <div class="cols">
         <!-- Configuration Card -->
-        <GlassCard hover class="animate-fadeInUp stagger-1">
-          <h2 class="card-title">Configuration</h2>
-          <div class="config-section">
-            <div class="config-strategy">
-              <component :is="getStrategyInfo(feature.configuration?.strategy).icon" :size="24"
-                class="config-strategy__icon" />
-              <div>
-                <h3 class="config-strategy__name">{{ getStrategyInfo(feature.configuration?.strategy).label }}</h3>
-                <p class="config-strategy__desc">{{ getStrategyInfo(feature.configuration?.strategy).description }}</p>
-              </div>
-            </div>
-
-            <!-- Boolean Strategy -->
-            <div v-if="feature.configuration?.strategy === 'BooleanFeatureStrategy'" class="config-detail">
-              <div class="config-row">
-                <span class="config-label">Value</span>
-                <Badge :label="(feature.configuration as any).value ? 'True' : 'False'"
-                  :variant="(feature.configuration as any).value ? 'success' : 'danger'" />
-              </div>
-            </div>
-
-            <!-- JWT Claim Strategy -->
-            <div v-else-if="feature.configuration?.strategy === 'JWTClaimFeatureStrategy'" class="config-detail">
-              <div class="config-row">
-                <span class="config-label">Claims</span>
-                <pre class="config-json">{{ JSON.stringify((feature.configuration as any).claims, null, 2) }}</pre>
-              </div>
-            </div>
-
-            <!-- HTTP Request Strategy -->
-            <div v-else-if="feature.configuration?.strategy === 'HTTPRequestFeatureStrategy'" class="config-detail">
-              <div v-if="(feature.configuration as any).header" class="config-row">
-                <span class="config-label">Header</span>
-                <div class="config-kv">
-                  <span class="config-kv__key">{{ (feature.configuration as any).header.name }}</span>
-                  <span class="config-kv__sep">:</span>
-                  <span class="config-kv__val">{{ (feature.configuration as any).header.value }}</span>
-                </div>
-              </div>
-              <div v-if="(feature.configuration as any).requestBody" class="config-row">
-                <span class="config-label">Request Body</span>
-                <div class="config-kv">
-                  <span class="config-kv__key">{{ (feature.configuration as any).requestBody.path }}</span>
-                  <span class="config-kv__sep">=</span>
-                  <span class="config-kv__val">{{ (feature.configuration as any).requestBody.value }}</span>
-                </div>
-              </div>
-              <div v-if="(feature.configuration as any).query" class="config-row">
-                <span class="config-label">Query</span>
-                <div class="config-kv">
-                  <span class="config-kv__key">{{ (feature.configuration as any).query.name }}</span>
-                  <span class="config-kv__sep">=</span>
-                  <span class="config-kv__val">{{ (feature.configuration as any).query.value }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Schedule Strategy -->
-            <div v-else-if="feature.configuration?.strategy === 'ScheduleFeatureStrategy'" class="config-detail">
-              <div class="config-row">
-                <span class="config-label">Cron Expression</span>
-                <code class="config-code">{{ (feature.configuration as any).cron }}</code>
-              </div>
+        <div class="card sec animate-fadeInUp stagger-1">
+          <div class="sech" style="margin-bottom: 16px;">
+            <div class="sect">Configuration</div>
+          </div>
+          <div class="stratbox">
+            <span class="tile stratbox__tile">
+              <component :is="getStrategyInfo(feature.configuration?.strategy).icon" :size="20" />
+            </span>
+            <div>
+              <div class="stratbox__name">{{ getStrategyInfo(feature.configuration?.strategy).label }}</div>
+              <div class="stratbox__desc">{{ getStrategyInfo(feature.configuration?.strategy).description }}</div>
             </div>
           </div>
-        </GlassCard>
+
+          <!-- Boolean Strategy -->
+          <template v-if="feature.configuration?.strategy === 'BooleanFeatureStrategy'">
+            <div class="cap">Value</div>
+            <Badge
+              :label="(feature.configuration as any).value ? 'True' : 'False'"
+              :variant="(feature.configuration as any).value ? 'success' : 'danger'"
+            />
+            <p class="config-help">The stored value for this boolean feature.</p>
+          </template>
+
+          <!-- JWT Claim Strategy -->
+          <template v-else-if="feature.configuration?.strategy === 'JWTClaimFeatureStrategy' && jwtDisplay">
+            <div class="cap">Based on {{ jwtDisplay.label }}</div>
+            <div v-if="jwtDisplay.kind === 'scopes'" class="tagc-list">
+              <span v-for="item in jwtDisplay.items" :key="item" class="tagc">{{ item }}</span>
+            </div>
+            <div v-else-if="jwtDisplay.kind === 'roles'" class="tagc-list">
+              <span v-for="item in jwtDisplay.items" :key="item" class="tagc on">{{ item }}</span>
+            </div>
+            <div v-else class="claims-stack">
+              <div v-for="(row, idx) in jwtDisplay.rows" :key="idx" class="box mono">
+                <span style="color: var(--pritx)">{{ row.name }}</span>
+                <span style="color: var(--tx3)"> = </span>
+                <span style="color: var(--ontx)">{{ row.value }}</span>
+              </div>
+            </div>
+          </template>
+
+          <!-- HTTP Request Strategy -->
+          <template v-else-if="feature.configuration?.strategy === 'HTTPRequestFeatureStrategy'">
+            <template v-if="(feature.configuration as any).header">
+              <div class="cap">Based on HTTP Header</div>
+              <div class="box mono">
+                <span style="color: var(--pritx)">{{ (feature.configuration as any).header.name }}</span>
+                <span style="color: var(--tx3)"> : </span>
+                <span style="color: var(--ontx)">{{ (feature.configuration as any).header.value }}</span>
+              </div>
+            </template>
+            <template v-if="(feature.configuration as any).requestBody">
+              <div class="cap" style="margin-top: 12px;">Based on Request Body</div>
+              <div class="box mono">
+                <span style="color: var(--pritx)">{{ (feature.configuration as any).requestBody.path }}</span>
+                <span style="color: var(--tx3)"> = </span>
+                <span style="color: var(--ontx)">{{ (feature.configuration as any).requestBody.value }}</span>
+              </div>
+            </template>
+            <template v-if="(feature.configuration as any).query">
+              <div class="cap" style="margin-top: 12px;">Based on Query Parameter</div>
+              <div class="box mono">
+                <span style="color: var(--pritx)">{{ (feature.configuration as any).query.name }}</span>
+                <span style="color: var(--tx3)"> = </span>
+                <span style="color: var(--ontx)">{{ (feature.configuration as any).query.value }}</span>
+              </div>
+            </template>
+          </template>
+
+          <!-- Schedule Strategy -->
+          <template v-else-if="feature.configuration?.strategy === 'ScheduleFeatureStrategy'">
+            <div class="cap">Schedule</div>
+            <div class="cronp">
+              <div v-for="p in cronParts" :key="p.l">
+                <div class="mono cronp__val">{{ p.v }}</div>
+                <div class="cronp__lbl">{{ p.l }}</div>
+              </div>
+            </div>
+            <div class="mono cron-raw">{{ (feature.configuration as any).cron }}</div>
+          </template>
+        </div>
 
         <!-- Metadata Card -->
-        <GlassCard hover class="animate-fadeInUp stagger-2">
-          <h2 class="card-title">Metadata</h2>
-          <div class="metadata-list">
-            <div class="metadata-item">
-              <span class="metadata-label">Feature ID</span>
-              <div class="metadata-value metadata-value--copyable" @click="copyId">
-                <code>{{ feature.id }}</code>
-                <Check v-if="copied" :size="14" class="copy-icon copy-icon--success" />
-                <Copy v-else :size="14" class="copy-icon" />
+        <div class="card sec animate-fadeInUp stagger-2">
+          <div class="sech" style="margin-bottom: 16px;">
+            <div class="sect">Metadata</div>
+          </div>
+          <div class="meta-stack">
+            <div>
+              <div class="cap">Feature ID</div>
+              <div class="meta-id-row">
+                <span class="mono meta-id-text">{{ feature.id }}</span>
+                <button
+                  type="button"
+                  class="ib"
+                  style="width: 28px; height: 28px;"
+                  aria-label="Copy feature ID"
+                  :title="copied ? 'Copied' : 'Copy feature ID'"
+                  @click="copyId"
+                >
+                  <Check v-if="copied" :size="16" style="color: var(--on);" />
+                  <Copy v-else :size="16" />
+                </button>
               </div>
             </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Version (ETag)</span>
-              <span class="metadata-value">{{ feature.etag }}</span>
+            <div>
+              <div class="cap">Version (ETag)</div>
+              <div class="kvv mono">{{ feature.etag }}</div>
             </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Strategy</span>
-              <span class="metadata-value">{{ feature.configuration?.strategy || 'None' }}</span>
+            <div>
+              <div class="cap">Strategy</div>
+              <div class="kvv mono">{{ feature.configuration?.strategy || 'None' }}</div>
             </div>
           </div>
-        </GlassCard>
+        </div>
 
         <!-- Owners Card -->
-        <GlassCard hover class="animate-fadeInUp stagger-3">
-          <div class="owners-header">
-            <h2 class="card-title">
+        <div class="card sec animate-fadeInUp stagger-3">
+          <div class="sech" style="margin-bottom: 16px;">
+            <div class="sect">
               <User :size="18" />
               Owners
-            </h2>
-            <button class="btn btn--primary btn--sm" @click="showAddOwnerModal = true">
-              Add Owner
+            </div>
+            <button type="button" class="btn2 btn2--sm" @click="showAddOwnerModal = true">
+              <Plus :size="15" />
+              Add owner
             </button>
           </div>
           <div v-if="feature.owners?.length" class="owners-list">
-            <div v-for="owner in feature.owners" :key="owner" class="owner-chip">
-              <div class="owner-avatar">{{ owner.charAt(0).toUpperCase() }}</div>
-              <span>{{ owner }}</span>
-              <button class="owner-remove-btn" @click="handleRemoveOwner(owner)">
-                <Trash2 :size="12" />
+            <span v-for="owner in feature.owners" :key="owner" class="owner-pill">
+              <span class="owner-pill__av">{{ owner.charAt(0).toUpperCase() }}</span>
+              <span class="owner-pill__name">{{ owner }}</span>
+              <button
+                type="button"
+                class="ib"
+                style="width: 26px; height: 26px;"
+                :aria-label="`Remove ${owner}`"
+                @click="handleRemoveOwner(owner)"
+              >
+                <Trash2 :size="15" />
               </button>
-            </div>
+            </span>
           </div>
           <p v-else class="no-data">No owners assigned</p>
-        </GlassCard>
+          <p class="owners-hint">A feature needs at least one owner.</p>
+        </div>
+      </div>
 
-        <!-- Raw JSON Card -->
-        <GlassCard class="animate-fadeInUp stagger-4 detail-grid__full">
-          <h2 class="card-title">Raw Configuration (JSON)</h2>
-          <pre class="config-json config-json--full">{{ JSON.stringify(feature, null, 2) }}</pre>
-        </GlassCard>
+      <!-- Raw JSON Card -->
+      <div class="card sec animate-fadeInUp stagger-4">
+        <div class="sech" :style="{ marginBottom: jsonOpen ? '16px' : '0' }">
+          <div class="sect">Raw configuration (JSON)</div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn2 btn2--sm" @click="copyJson">
+              <Check v-if="copiedJson" :size="15" style="color: var(--on);" />
+              <Copy v-else :size="15" />
+              {{ copiedJson ? 'Copied' : 'Copy JSON' }}
+            </button>
+            <button
+              type="button"
+              class="btn2 btn2--sm"
+              :aria-expanded="jsonOpen"
+              @click="jsonOpen = !jsonOpen"
+            >
+              {{ jsonOpen ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+        <div v-if="jsonOpen" class="code" tabindex="0" aria-label="Feature JSON">
+          <div v-for="(l, idx) in jsonLines" :key="idx" class="jl">
+            <span>{{ l.ind }}</span>
+            <template v-if="l.hasKey"><span class="jk">{{ l.key }}</span><span>: </span></template>
+            <span :class="l.cls">{{ l.val }}</span><span>{{ l.comma }}</span>
+          </div>
+        </div>
       </div>
     </template>
 
@@ -436,8 +566,9 @@ async function openHistory() {
 }
 
 .detail-header__name {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -453,174 +584,316 @@ async function openHistory() {
   gap: 10px;
 }
 
-/* Grid */
-.detail-grid {
+/* Cards & Grid (Dashboard.dc.html) */
+.cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
 }
 
-.detail-grid__full {
-  grid-column: 1 / -1;
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
 }
 
-.card-title {
-  font-size: 1rem;
+.sec {
+  padding: 24px;
+}
+
+.sech {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sect {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
   font-weight: 600;
-  margin-bottom: 1rem;
+  color: var(--tx);
+}
+
+.cap {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tx3);
+  margin-bottom: 6px;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.stratbox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  margin-bottom: 20px;
+}
+
+.stratbox__tile {
+  width: 40px;
+  height: 40px;
+  background: var(--pribg);
+  color: var(--pritx);
+}
+
+.stratbox__name {
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.stratbox__desc {
+  font-size: 13px;
+  color: var(--tx2);
+}
+
+.config-help {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.tagc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagc {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--pribg);
+  color: var(--pritx);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.tagc.on {
+  background: var(--onbg);
+  color: var(--ontx);
+}
+
+.claims-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.box {
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cronp {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.cronp > div {
+  text-align: center;
+  padding: 10px 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+}
+
+.cronp__val {
+  font-size: 15px;
+  color: var(--pritx);
+}
+
+.cronp__lbl {
+  font-size: 10px;
+  color: var(--tx3);
+  margin-top: 2px;
+}
+
+.cron-raw {
+  font-size: 12px;
+  color: var(--tx3);
+  margin-top: 10px;
+}
+
+/* Metadata */
+.meta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meta-id-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Config */
-.config-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.config-strategy {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--bg);
-  border-radius: var(--radius-md);
-}
-
-.config-strategy__icon {
-  color: var(--pri);
-  flex-shrink: 0;
-}
-
-.config-strategy__name {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.config-strategy__desc {
-  font-size: 0.8rem;
-  color: var(--tx3);
-  margin-top: 2px;
-}
-
-.config-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.config-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.config-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--tx3);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.config-json {
-  background: var(--bg);
-  border: 1px solid var(--bd);
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
+.meta-id-text {
+  font-size: 13px;
   color: var(--tx);
-  overflow-x: auto;
-  font-family: 'SF Mono', 'Fira Code', monospace;
+  overflow-wrap: anywhere;
 }
 
-.config-json--full {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.config-code {
-  background: var(--bg);
-  border: 1px solid var(--bd);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+.kvv {
+  font-size: 14px;
   color: var(--tx);
-  font-family: 'SF Mono', 'Fira Code', monospace;
+  overflow-wrap: anywhere;
 }
 
-.config-kv {
-  display: flex;
+/* Icon & Outlined Buttons */
+.ib {
+  border: 0;
+  background: transparent;
+  color: var(--tx3);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-family: 'SF Mono', 'Fira Code', monospace;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.config-kv__key {
+.ib:hover {
+  background: var(--bd);
+  color: var(--tx);
+}
+
+.btn2 {
+  font: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx);
+  white-space: nowrap;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn2--sm {
+  height: 34px;
+}
+
+.btn2:hover {
+  border-color: var(--pri);
   color: var(--pritx);
 }
 
-.config-kv__sep {
+/* Owners */
+.owners-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.owner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 19px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
+}
+
+.owner-pill__av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pri);
+  color: var(--on-pri);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.owner-pill__name {
+  font-size: 14px;
+  color: var(--tx);
+}
+
+.owners-hint {
+  margin: 12px 0 0;
+  font-size: 12px;
   color: var(--tx3);
 }
 
-.config-kv__val {
+/* Raw JSON Code Block */
+.code {
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow: auto;
+  max-height: 340px;
+  color: var(--tx);
+}
+
+.jl {
+  white-space: pre;
+}
+
+.jk {
+  color: var(--pritx);
+}
+
+.js {
   color: var(--ontx);
 }
 
-/* Metadata */
-.metadata-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.jn {
+  color: var(--wtx);
 }
 
-.metadata-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.metadata-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--tx3);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.metadata-value {
-  font-size: 0.875rem;
-  color: var(--tx);
-}
-
-.metadata-value code {
-  font-family: 'SF Mono', 'Fira Code', monospace;
-  font-size: 0.8rem;
-}
-
-.metadata-value--copyable {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.metadata-value--copyable:hover {
-  color: var(--pritx);
-}
-
-.copy-icon {
-  color: var(--tx3);
-  flex-shrink: 0;
-}
-
-.copy-icon--success {
-  color: var(--on);
+.jb {
+  color: #8B5CF6;
 }
 
 /* Owners */
@@ -779,8 +1052,7 @@ async function openHistory() {
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   box-shadow: none;
 }
 

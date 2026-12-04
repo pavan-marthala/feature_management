@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch } from 'vue'
 import {
   Check,
-  ChevronRight,
-  ChevronDown,
-  GripVertical,
   Pencil,
   Trash2,
   Zap,
-  Calendar,
+  Clock,
   Shield,
   ArrowRight,
-  Loader2
+  Loader2,
+  Flag,
 } from 'lucide-vue-next'
 import type { Stage, StageType } from '@/types'
 
@@ -36,94 +34,6 @@ watch(() => props.stages, (val) => {
   localStages.value = [...val]
 }, { immediate: true, deep: true })
 
-// --- Dynamic container-width row calculation ---
-const containerRef = ref<HTMLElement | null>(null)
-const containerWidth = ref(600)
-
-let ro: ResizeObserver | null = null
-
-function measure() {
-  if (!containerRef.value) return
-  containerWidth.value = containerRef.value.clientWidth
-}
-
-onMounted(() => {
-  if (containerRef.value) {
-    ro = new ResizeObserver(measure)
-    ro.observe(containerRef.value)
-    measure()
-  }
-})
-onBeforeUnmount(() => { ro?.disconnect() })
-
-// --- Orchestration Row Builder ---
-// Rows are built as a single continuous orchestration flow.
-// Direction alternates: LTR, RTL, LTR, RTL...
-// Data is reversed in JS for RTL rows — NO CSS flex-direction reversal.
-// Vertical transition connectors attach to the logical continuation node.
-
-interface OrcRow {
-  idx: number
-  direction: 'LTR' | 'RTL'
-  stages: (Stage & { gi: number })[]
-}
-
-const CARD_W = 156
-const GAP_W = 44
-
-const maxPerRow = computed(() => {
-  const available = containerWidth.value - 32 // padding
-  return Math.max(2, Math.floor((available + GAP_W) / (CARD_W + GAP_W)))
-})
-
-// Fixed row width ensures all rows occupy the same horizontal space
-// for consistent vertical connector alignment across the entire graph
-const maxRowWidth = computed(() => {
-  return maxPerRow.value * CARD_W + (maxPerRow.value - 1) * GAP_W
-})
-
-const pipelineRows = computed((): OrcRow[] => {
-  const total = localStages.value.length
-  if (total === 0) return []
-
-  const perRow = maxPerRow.value
-
-  // Orchestration-aware row building:
-  // Fill rows to capacity except prevent single-orphan last rows.
-  // If last row would have 1 item and there are multiple rows, steal one from previous.
-  const rowSizes: number[] = []
-  let remaining = total
-  while (remaining > 0) {
-    const take = Math.min(perRow, remaining)
-    rowSizes.push(take)
-    remaining -= take
-  }
-
-  // Prevent orphan: if last row has 1 and prev row has > 2, rebalance
-  if (rowSizes.length > 1) {
-    const lastIdx = rowSizes.length - 1
-    if (rowSizes[lastIdx] === 1 && rowSizes[lastIdx - 1]! > 2) {
-      rowSizes[lastIdx - 1]!--
-      rowSizes[lastIdx]!++
-    }
-  }
-
-  const rows: OrcRow[] = []
-  let cursor = 0
-  for (let ri = 0; ri < rowSizes.length; ri++) {
-    const size = rowSizes[ri]!
-    const direction: 'LTR' | 'RTL' = ri % 2 === 0 ? 'LTR' : 'RTL'
-    const slice = localStages.value.slice(cursor, cursor + size)
-    const withMeta = slice.map((s, j) => ({ ...s, gi: cursor + j }))
-
-    // RTL rows: reverse data order so rendering is always left-to-right in DOM
-    const stages = direction === 'RTL' ? [...withMeta].reverse() : withMeta
-    rows.push({ idx: ri, direction, stages })
-    cursor += size
-  }
-  return rows
-})
-
 const activeStage = computed(() => {
   if (props.mode !== 'OPERATIONAL') return null
 
@@ -143,14 +53,17 @@ const activeStage = computed(() => {
 
 // --- Drag & Drop ---
 const dragIdx = ref<number | null>(null)
+const overIdx = ref<number | null>(null)
 
 function onDragStart(gi: number) {
   if (props.mode !== 'BUILDER') return
   dragIdx.value = gi
 }
+
 function onDragOver(e: DragEvent, gi: number) {
   if (props.mode !== 'BUILDER' || dragIdx.value === null) return
   e.preventDefault()
+  overIdx.value = gi
   if (dragIdx.value === gi) return
   const items = [...localStages.value]
   const item = items.splice(dragIdx.value, 1)[0]!
@@ -158,10 +71,17 @@ function onDragOver(e: DragEvent, gi: number) {
   localStages.value = items
   dragIdx.value = gi
 }
+
 function onDrop() {
   if (props.mode !== 'BUILDER') return
   dragIdx.value = null
+  overIdx.value = null
   emit('reorder', localStages.value)
+}
+
+function onDragEnd() {
+  dragIdx.value = null
+  overIdx.value = null
 }
 
 // --- Status helpers ---
@@ -181,596 +101,357 @@ function status(gi: number): string {
   return 'upcoming'
 }
 
-function icon(t: StageType) {
-  return t === 'AUTOMATIC' ? Zap : t === 'SCHEDULED' ? Calendar : Shield
+function gateIcon(t?: StageType) {
+  return t === 'AUTOMATIC' ? Zap : t === 'SCHEDULED' ? Clock : Shield
+}
+
+function gateText(t?: StageType) {
+  return t === 'AUTOMATIC' ? 'Auto' : t === 'SCHEDULED' ? 'Scheduled' : 'Approval'
 }
 
 function typeLabel(t: StageType) {
-  return t === 'AUTOMATIC' ? 'Auto' : t === 'SCHEDULED' ? 'Scheduled' : 'Manual'
+  return t === 'AUTOMATIC' ? 'Automatic' : t === 'SCHEDULED' ? 'Scheduled' : 'Manual'
 }
 
-// Connector status: reflects the stage the connector leads FROM in pipeline order
-function connectorStatus(row: OrcRow, ci: number): string {
-  // In LTR rows, connector before ci leads FROM ci-1
-  // In RTL rows (data reversed), connector before ci leads FROM ci-1 in render order,
-  // but we need the pipeline-order "from" stage.
-  // Since RTL data is reversed, render index ci-1 has a HIGHER gi than ci.
-  // The connector leads FROM the higher gi stage TO the lower gi stage visually,
-  // but in pipeline order it leads FROM lower gi TO higher gi.
-  // So we use the MIN gi of the two adjacent stages as the "from" status.
-  const a = row.stages[ci - 1]!.gi
-  const b = row.stages[ci]!.gi
-  return status(Math.min(a, b))
+function stageSub(stage: Stage, i: number): string {
+  if (props.mode !== 'OPERATIONAL') return typeLabel(stage.type)
+  const st = status(i)
+  if (st === 'completed') return 'Live'
+  if (st === 'active') return i === localStages.value.length - 1 ? 'Fully promoted' : 'Ready to promote'
+  return 'Not yet'
 }
 
-// Transition node: the stage card from which the vertical connector drops to next row
-function isTransitionNode(row: OrcRow, ci: number): boolean {
-  if (row.idx >= pipelineRows.value.length - 1) return false
-  // LTR: last rendered item (rightmost) is transition
-  // RTL: first rendered item (rightmost, since data is reversed) is transition
-  // Since RTL data is reversed in JS, the continuation node is the first item (ci===0)
-  // because it has the highest gi and sits at the right visually (rendered left-to-right
-  // but represents rightmost pipeline position)
-  // Wait — RTL rows are reversed data rendered left-to-right.
-  // Visually: [stageF, stageE, stageD] rendered left to right.
-  // stageD is rightmost in DOM = rightmost visually. NO — stageF is ci=0 = leftmost.
-  // Actually with reversed data [F,E,D] rendered LTR: F is left, D is right.
-  // Pipeline flow for RTL row goes from right (D=lowest gi) to left (F=highest gi).
-  // The next row (LTR) starts at the left.
-  // So continuation drops from the LEFTMOST card of RTL row (F, ci=0) which is the
-  // last in pipeline order (highest gi).
-  // For LTR rows: continuation drops from rightmost (last item, ci=length-1).
-  if (row.direction === 'LTR') return ci === row.stages.length - 1
-  return ci === 0
+function envBorderColor(name?: string): string {
+  const n = (name || '').toLowerCase()
+  if (n === 'staging') return 'var(--pri)'
+  if (n === 'prod') return 'var(--tx)'
+  if (n === 'dev') return 'var(--tx3)'
+  return 'var(--on)'
 }
 
+function dotStyle(stage: Stage, i: number) {
+  if (props.mode !== 'OPERATIONAL') {
+    return {
+      background: 'var(--surf)',
+      borderColor: envBorderColor(stage.environmentName),
+      color: 'var(--tx2)',
+    }
+  }
+  const st = status(i)
+  if (st === 'completed') {
+    return {
+      background: 'var(--on)',
+      borderColor: 'var(--on)',
+      color: 'var(--on-pri)',
+    }
+  }
+  if (st === 'active') {
+    return {
+      background: 'var(--surf)',
+      borderColor: 'var(--pri)',
+      color: 'var(--pritx)',
+    }
+  }
+  return {
+    background: 'var(--surf)',
+    borderColor: 'var(--bd2)',
+    color: 'var(--tx3)',
+  }
+}
 </script>
 
 <template>
-  <div ref="containerRef" class="pl" :class="'pl--' + mode.toLowerCase()">
+  <div class="plx" :class="{ 'plx-p': mode === 'OPERATIONAL', ed: mode === 'BUILDER' }">
+    <div class="plx-scroll">
+      <div class="plx-row">
+        <template v-for="(stage, i) in localStages" :key="stage.id || stage.environmentId || i">
+          <div
+            class="plx-st"
+            :class="{
+              lndn: mode === 'OPERATIONAL' && status(i) === 'completed',
+              drg: dragIdx === i,
+              ovr: mode === 'BUILDER' && dragIdx !== null && overIdx === i && dragIdx !== i,
+            }"
+            :draggable="mode === 'BUILDER'"
+            @dragstart="onDragStart(i)"
+            @dragover="onDragOver($event, i)"
+            @drop="onDrop"
+            @dragend="onDragEnd"
+          >
+            <span v-if="mode === 'OPERATIONAL' && status(i) === 'active'" class="plx-tag">
+              <Flag :size="12" />
+              Feature is here
+            </span>
 
-    <!-- ====== DESKTOP / TABLET ORCHESTRATION GRAPH ====== -->
-    <div class="pl-desk" :style="{ '--row-w': maxRowWidth + 'px' }">
-      <div
-        v-for="row in pipelineRows"
-        :key="row.idx"
-        class="pl-row"
-        :class="'pl-row--' + row.direction.toLowerCase()"
-      >
-        <template v-for="(stage, ci) in row.stages" :key="stage.id || stage.gi">
-          <!-- horizontal connector (between cards) -->
-          <div v-if="ci > 0" class="cn-h" :class="'cn--' + connectorStatus(row, ci)">
-            <div class="cn-h__line"></div>
-            <ChevronRight :size="13" class="cn-h__tip" />
+            <span
+              class="plx-dot"
+              :class="{ hr: mode === 'OPERATIONAL' && status(i) === 'active' }"
+              :style="dotStyle(stage, i)"
+            >
+              <Check v-if="mode === 'OPERATIONAL' && status(i) === 'completed'" :size="13" :stroke-width="3" />
+              <span v-else>{{ i + 1 }}</span>
+            </span>
+
+            <div class="plx-info">
+              <span class="plx-name">{{ stage.environmentName || 'Stage' }}</span>
+              <span class="plx-sub">{{ stageSub(stage, i) }}</span>
+
+              <div v-if="mode === 'BUILDER'" class="plx-ops">
+                <button
+                  type="button"
+                  class="plx-btn"
+                  :aria-label="`Edit ${stage.environmentName || 'stage'}`"
+                  title="Edit stage"
+                  @click="emit('edit', stage)"
+                >
+                  <Pencil :size="15" />
+                </button>
+                <button
+                  type="button"
+                  class="plx-btn del"
+                  :aria-label="`Remove ${stage.environmentName || 'stage'}`"
+                  title="Remove stage"
+                  @click="emit('delete', stage)"
+                >
+                  <Trash2 :size="15" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- stage card wrapper -->
           <div
-            class="sw"
-            :class="['sw--' + status(stage.gi), { 'sw--drag': dragIdx === stage.gi }]"
-            :draggable="mode === 'BUILDER'"
-            @dragstart="onDragStart(stage.gi)"
-            @dragover="onDragOver($event, stage.gi)"
-            @drop="onDrop"
+            v-if="i < localStages.length - 1"
+            class="plx-seg"
+            :class="{ dn: mode === 'OPERATIONAL' && status(i) === 'completed' }"
           >
-            <div class="sc" :class="{ 'sc--active': status(stage.gi) === 'active' }">
-              <div v-if="mode === 'BUILDER'" class="sc__grip"><GripVertical :size="12" /></div>
-
-              <div class="sc__body">
-                <div class="sc__top">
-                  <div class="sc__dot">
-                    <Check v-if="status(stage.gi) === 'completed'" :size="10" />
-                    <component :is="icon(stage.type)" v-else :size="10" />
-                  </div>
-                  <span class="sc__name">{{ stage.environmentName || 'Stage' }}</span>
-                  <div v-if="mode === 'BUILDER'" class="sc__btns">
-                    <button class="ib" @click="emit('edit', stage)" title="Edit"><Pencil :size="10" /></button>
-                    <button class="ib ib--del" @click="emit('delete', stage)" title="Delete"><Trash2 :size="10" /></button>
-                  </div>
-                </div>
-
-                <span class="sc__type">{{ typeLabel(stage.type) }}</span>
-
-                <!-- <div
-                  v-if="mode === 'OPERATIONAL' && status(stage.gi) === 'active' && stage.gi < stages.length - 1"
-                  class="sc__promo"
-                >
-                  <button class="promo" @click="emit('promote')" :disabled="loading">
-                    <Loader2 v-if="loading" :size="10" class="spin" />
-                    <template v-else>
-                      <span class="promo__label">Promote to {{ stages[stage.gi + 1]?.environmentName }}</span>
-                      <ArrowRight :size="10" />
-                    </template>
-                  </button>
-                </div> -->
-              </div>
-
-              <div v-if="status(stage.gi) === 'active'" class="sc__pulse"></div>
-            </div>
-
-            <!-- vertical transition connector to next row -->
-            <div
-              v-if="isTransitionNode(row, ci)"
-              class="cn-v"
-              :class="'cn--' + status(stage.gi)"
+            <span
+              class="plx-gate"
+              :class="{
+                auto: localStages[i + 1]?.type === 'AUTOMATIC' || localStages[i + 1]?.type === 'SCHEDULED',
+              }"
             >
-              <div class="cn-v__line"></div>
-              <ChevronDown :size="13" class="cn-v__tip" />
-            </div>
+              <component :is="gateIcon(localStages[i + 1]?.type)" :size="13" />
+              {{ gateText(localStages[i + 1]?.type) }}
+            </span>
           </div>
         </template>
       </div>
     </div>
+
     <!-- Operational Action Panel -->
-<div
-  v-if="mode === 'OPERATIONAL' && activeStage"
-  class="op-panel"
->
-  <div class="op-panel__info">
-    <div class="op-panel__badge">
-      Current Environment
-    </div>
-
-    <div class="op-panel__env">
-      {{ activeStage.current.environmentName }}
-    </div>
-
-    <div
-      v-if="activeStage.next"
-      class="op-panel__next"
-    >
-      Next Target:
-      <strong>{{ activeStage.next.environmentName }}</strong>
-    </div>
-  </div>
-
-  <button
-    v-if="activeStage.next"
-    class="op-panel__btn"
-    @click="emit('promote')"
-    :disabled="loading"
-  >
-      <Loader2
-      v-if="loading"
-      :size="14"
-      class="spin"
-    />
-
-    <template v-else>
-      Promote to {{ activeStage.next.environmentName }}
-      <ArrowRight :size="14" />
-    </template>
-  </button>
-</div>
-
-    <!-- ====== MOBILE COMPACT TIMELINE ====== -->
-    <div class="pl-mob">
-      <div
-        v-for="(stage, i) in localStages"
-        :key="stage.id || i"
-        class="mn"
-        :class="'mn--' + status(i)"
-      >
-        <div class="mn__dot">
-          <Check v-if="status(i) === 'completed'" :size="10" />
-          <component :is="icon(stage.type)" v-else :size="10" />
+    <div v-if="mode === 'OPERATIONAL' && activeStage" class="op-panel">
+      <div class="op-panel__info">
+        <div class="op-panel__badge">Current Environment</div>
+        <div class="op-panel__env">{{ activeStage.current.environmentName }}</div>
+        <div v-if="activeStage.next" class="op-panel__next">
+          Next Target: <strong>{{ activeStage.next.environmentName }}</strong>
         </div>
-
-        <div class="mn__body">
-          <span class="mn__name">{{ stage.environmentName || 'Stage' }}</span>
-          <span class="mn__type">{{ typeLabel(stage.type) }}</span>
-        </div>
-
-        <button
-          v-if="mode === 'OPERATIONAL' && status(i) === 'active' && i < stages.length - 1"
-          class="mn__promo"
-          @click="emit('promote')"
-          :disabled="loading"
-        >
-          <Loader2 v-if="loading" :size="12" class="spin" />
-          <template v-else>Promote to {{ stages[i + 1]?.environmentName }} <ArrowRight :size="12" /></template>
-        </button>
-
-        <div v-if="mode === 'BUILDER'" class="mn__acts">
-          <button class="ib" @click="emit('edit', stage)"><Pencil :size="11" /></button>
-          <button class="ib ib--del" @click="emit('delete', stage)"><Trash2 :size="11" /></button>
-        </div>
-
-        <div v-if="i < localStages.length - 1" class="mn__line" :class="'mn__line--' + status(i)"></div>
       </div>
+
+      <button
+        v-if="activeStage.next"
+        type="button"
+        class="op-panel__btn"
+        :disabled="loading"
+        @click="emit('promote')"
+      >
+        <Loader2 v-if="loading" :size="14" class="spin" />
+        <template v-else>
+          Promote to {{ activeStage.next.environmentName }}
+          <ArrowRight :size="14" />
+        </template>
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ===== Root ===== */
-.pl { width: 100%; padding: 0.5rem 0; }
-
-/* ===== Desktop / Tablet Orchestration Graph ===== */
-.pl-desk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
+.plx {
+  container-type: inline-size;
   width: 100%;
-  overflow-x: hidden;
-  padding: 1rem 0;
+  color: var(--tx);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-.pl-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  width: 100%;
-  max-width: var(--row-w);
-  margin: 0 auto;
-  position: relative;
+.plx-scroll {
+  overflow-x: auto;
+  padding: 2px 4px 6px;
 }
 
-.pl-row--ltr,
-.pl-row--rtl {
-  justify-content: center;
-}
-
-/* RTL visual indicator: flip connector chevrons */
-.pl-row--rtl .cn-h__tip {
-  transform: scaleX(-1);
-}
-
-/* ===== Stage wrapper ===== */
-.sw {
-  position: relative;
-  flex-shrink: 0;
-  transition: all var(--transition-fast);
-}
-
-.sw--drag {
-  opacity: 0.35;
-  transform: scale(0.9);
-}
-
-/* ===== Stage card ===== */
-.sc {
-  width: 172px;
-  min-height: 70px;
-  padding: 10px 12px;
-  background: var(--surf);
-  border: 1px solid var(--bd);
-  border-radius: var(--radius-md);
-  display: flex;
-  gap: 6px;
-  position: relative;
-  overflow: visible;
-  transition: all var(--transition-fast);
-}
-
-.sc--active {
-  border-color: var(--pri);
-  background: var(--pribg);
-}
-
-.sc__grip {
-  color: var(--tx3);
-  cursor: grab;
+.plx-row {
   display: flex;
   align-items: flex-start;
-  padding-top: 2px;
-  opacity: 0.25;
-  transition: opacity 0.15s;
+  width: max-content;
+  min-width: 100%;
+  padding-top: 6px;
 }
 
-.sc:hover .sc__grip { opacity: 1; }
+.plx-p .plx-row {
+  padding-top: 36px;
+}
 
-.sc__body {
-  flex: 1;
-  min-width: 0;
+.plx-st {
+  flex: none;
+  width: 104px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.sc__top {
-  display: flex;
   align-items: center;
-  gap: 5px;
+  position: relative;
 }
 
-.sc__dot {
-  width: 20px;
-  height: 20px;
+.plx.ed .plx-st {
+  cursor: grab;
+}
+
+.plx-st.drg {
+  opacity: 0.4;
+}
+
+.plx.ed .plx-st.ovr {
+  outline: 2px dashed var(--pri);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.plx-dot {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
+  border: 3px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  background: var(--bd);
-  color: var(--tx3);
-  border: 1.5px solid var(--bd2);
-  transition: all var(--transition-fast);
-}
-
-.sc__name {
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: var(--tx);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-  line-height: 1.2;
-}
-
-.sc__type {
-  font-size: 0.65rem;
-  color: var(--tx3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 11px;
   font-weight: 600;
-  padding-left: 25px;
+  flex: none;
+  transition: all 0.25s;
 }
 
-.sc__btns {
+.plx-dot.hr {
+  box-shadow: 0 0 0 6px var(--pribg);
+}
+
+.plx-info {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 10px;
   gap: 1px;
 }
 
-/* icon buttons */
-.ib {
-  background: none;
-  border: none;
+.plx-name {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tx);
+}
+
+.plx-sub {
+  font-size: 12px;
   color: var(--tx3);
-  cursor: pointer;
-  padding: 3px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
 }
 
-.ib:hover { background: var(--bg); color: var(--tx); }
-.ib--del:hover { color: var(--dtx); }
-
-/* ===== Status dot colors ===== */
-.sw--completed .sc__dot {
-  background: var(--onbg);
-  border-color: var(--on);
-  color: var(--ontx);
-}
-
-.sw--active .sc__dot {
-  background: var(--pri);
-  border-color: var(--pri);
-  color: var(--on-pri);
-}
-
-/* ===== Pulse ===== */
-.sc__pulse {
+.plx-tag {
   position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  border: 2px solid var(--pri);
-  opacity: 0;
-  animation: pulse 2s infinite;
-  pointer-events: none;
-}
-
-@keyframes pulse {
-  0%   { transform: scale(1);    opacity: 0.5; }
-  100% { transform: scale(1.06); opacity: 0;   }
-}
-
-/* ===== Promote button ===== */
-.sc__promo {
-  margin-top: 4px;
-  border-top: 1px solid var(--bd);
-  padding-top: 5px;
-}
-
-.promo {
-  width: 100%;
-  padding: 4px 6px;
-  background: var(--pri);
-  color: var(--on-pri);
-  border: none;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.promo:hover:not(:disabled) {
-  background: var(--prih);
-  transform: translateY(-1px);
-}
-
-.promo:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.promo__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ===== Horizontal connector ===== */
-.cn-h {
-  width: 44px;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.cn-h__line {
-  height: 2.5px;
-  flex: 1;
-  background: var(--tx3);
-  opacity: 0.35;
-  border-radius: 2px;
-  transition: all var(--transition-fast);
-}
-
-.cn-h__tip {
-  color: var(--tx3);
-  opacity: 0.5;
-  margin-left: -8px;
-  flex-shrink: 0;
-  transition: all var(--transition-fast);
-}
-
-/* connector status colors */
-.cn--completed .cn-h__line {
-  background: var(--on);
-  opacity: 1;
-}
-.cn--completed .cn-h__tip { color: var(--on); opacity: 1; }
-
-.cn--active .cn-h__line {
-  background: var(--pri);
-  opacity: 1;
-}
-.cn--active .cn-h__tip { color: var(--pri); opacity: 1; }
-
-/* ===== Vertical connector (row-to-row transition) ===== */
-.cn-v {
-  position: absolute;
-  top: 100%;
-  height: 2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* Dynamic centering — no hardcoded px offsets */
+  top: -33px;
   left: 50%;
   transform: translateX(-50%);
-}
-
-.cn-v__line {
-  width: 2.5px;
-  flex: 1;
-  background: var(--tx3);
-  opacity: 0.35;
-  border-radius: 2px;
-  transition: all var(--transition-fast);
-}
-
-.cn-v__tip {
-  color: var(--tx3);
-  opacity: 0.5;
-  margin-top: -6px;
-  transition: all var(--transition-fast);
-}
-
-.cn--completed .cn-v__line {
-  background: var(--on);
-  opacity: 1;
-}
-.cn--completed .cn-v__tip { color: var(--on); opacity: 1; }
-
-.cn--active .cn-v__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--pri);
-  opacity: 1;
-}
-.cn--active .cn-v__tip { color: var(--pri); opacity: 1; }
-
-/* ===== Mobile compact timeline ===== */
-.pl-mob {
-  display: none;
-  padding: 0.5rem 1rem;
+  color: var(--on-pri);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 1px 8px;
+  white-space: nowrap;
 }
 
-.mn {
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  align-items: center;
-  gap: 10px;
+.plx-tag::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--pri);
+}
+
+.plx-seg {
+  flex: 1;
+  min-width: 84px;
+  margin-top: 10px;
+  height: 4px;
+  border-radius: 2px;
   position: relative;
-  padding: 8px 0;
-}
-
-.mn__dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--bd);
-  color: var(--tx3);
-  border: 1.5px solid var(--bd2);
-  z-index: 1;
-  transition: all var(--transition-fast);
+  transition: background 0.25s;
 }
 
-.mn--completed .mn__dot {
-  background: var(--onbg);
-  border-color: var(--on);
+.plx-seg.dn {
+  background: var(--on);
+}
+
+.plx-gate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tx2);
+  white-space: nowrap;
+}
+
+.plx-gate.auto {
   color: var(--ontx);
 }
 
-.mn--active .mn__dot {
-  background: var(--pri);
-  border-color: var(--pri);
-  color: var(--on-pri);
-}
-
-.mn__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mn__name {
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--tx);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mn__type {
-  font-size: 0.65rem;
-  color: var(--tx3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
-}
-
-.mn__promo {
-  padding: 5px 10px;
-  background: var(--pri);
-  color: var(--on-pri);
-  border: none;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  transition: all 0.15s;
-}
-
-.mn__promo:hover:not(:disabled) { background: var(--prih); }
-.mn__promo:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.mn__acts {
+.plx-ops {
   display: flex;
   gap: 2px;
+  margin-top: 6px;
 }
-/* ===== Operational Panel ===== */
+
+.plx-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--tx3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.plx-btn:hover:not(:disabled) {
+  background: var(--bd);
+  color: var(--tx);
+}
+
+.plx-btn.del:hover:not(:disabled) {
+  background: var(--dbg);
+  color: var(--dtx);
+}
+
+/* Operational Action Panel */
 .op-panel {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -823,7 +504,6 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   white-space: nowrap;
 }
 
-
 .op-panel__btn:hover:not(:disabled) {
   transform: translateY(-1px);
   background: var(--prih);
@@ -834,40 +514,85 @@ function isTransitionNode(row: OrcRow, ci: number): boolean {
   cursor: not-allowed;
 }
 
-/* vertical connecting line between mobile nodes */
-.mn__line {
-  position: absolute;
-  left: 13px;
-  top: calc(8px + 28px);
-  bottom: -8px;
-  width: 2.5px;
-  background: var(--tx3);
-  opacity: 0.25;
-  border-radius: 2px;
-  transition: all var(--transition-fast);
+@container (max-width: 560px) {
+  .plx .plx-scroll {
+    overflow: visible;
+  }
+
+  .plx .plx-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .plx .plx-st {
+    flex-direction: row;
+    align-items: flex-start;
+    width: auto;
+    gap: 14px;
+    padding-bottom: 0;
+  }
+
+  .plx .plx-st:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 30px;
+    bottom: 0;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--bd);
+  }
+
+  .plx .plx-st.lndn::after {
+    background: var(--on);
+  }
+
+  .plx .plx-info {
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 1px;
+    margin-top: 0;
+  }
+
+  .plx .plx-tag {
+    position: static;
+    transform: none;
+    margin-top: 6px;
+  }
+
+  .plx .plx-tag::after {
+    display: none;
+  }
+
+  .plx .plx-seg {
+    width: 4px;
+    height: auto;
+    min-height: 52px;
+    min-width: 0;
+    margin: 0 0 6px 10px;
+    flex: none;
+  }
+
+  .plx .plx-gate {
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 
-.mn__line--completed {
-  background: var(--on);
-  opacity: 1;
+.spin {
+  animation: spin 1s linear infinite;
 }
 
-.mn__line--active {
-  background: var(--pri);
-  opacity: 1;
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
-
-/* ===== Responsive Breakpoints ===== */
-@media (max-width: 640px) {
-  .pl-desk { display: none; }
-  .pl-mob  { display: block; }
-}
-
-@media (min-width: 641px) and (max-width: 1024px) {
-  .sc { width: 140px; padding: 8px 10px; }
-}
-
-/* ===== Utility ===== */
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 </style>

@@ -1,246 +1,142 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { Check } from "lucide-vue-next";
+import { Check, Zap, Layers, GitBranch, SlidersHorizontal, FolderKanban, Flag, CheckCircle2 } from "lucide-vue-next";
 
-const props = defineProps<{
+defineProps<{
   currentStep: number;
   totalSteps: number;
 }>();
 
 const steps = [
-  { label: "Welcome", short: "W" },
-  { label: "Environments", short: "E" },
-  { label: "Workflow", short: "Wf" },
-  { label: "Stages", short: "S" },
-  { label: "Workspace", short: "Ws" },
-  { label: "Feature", short: "F" },
-  { label: "Complete", short: "✓" },
+  { label: "Welcome", icon: Zap },
+  { label: "Environments", icon: Layers },
+  { label: "Workflow", icon: GitBranch },
+  { label: "Stages", icon: SlidersHorizontal },
+  { label: "Workspace", icon: FolderKanban },
+  { label: "Feature", icon: Flag },
+  { label: "Complete", icon: CheckCircle2 },
 ];
-
-const progressWidth = computed(() => {
-  if (props.currentStep === 0) return "0%";
-  return `${(props.currentStep / (props.totalSteps - 1)) * 100}%`;
-});
 </script>
 
 <template>
-  <div class="stepper" role="navigation" aria-label="Onboarding progress">
-    <div class="stepper__steps">
-      <div
-        v-for="(step, idx) in steps"
-        :key="idx"
-        class="stepper__step"
-        :class="{
-          'stepper__step--completed': idx < currentStep,
-          'stepper__step--active': idx === currentStep,
-          'stepper__step--upcoming': idx > currentStep,
-        }"
-      >
-        <!-- Connector Line: Spans from this dot's center to the next dot's center -->
+  <nav class="ledger" aria-label="Setup progress">
+    <div v-for="(step, idx) in steps" :key="idx" class="lrow">
+      <div class="lcol">
+        <span
+          class="lt"
+          :class="{
+            dn: idx < currentStep,
+            cu: idx === currentStep,
+            td: idx > currentStep,
+          }"
+        >
+          <Check v-if="idx < currentStep" :size="18" :stroke-width="2.5" />
+          <component :is="step.icon" v-else :size="18" />
+        </span>
         <div
           v-if="idx < steps.length - 1"
-          class="stepper__connector"
-          :class="{ 'stepper__connector--filled': idx < currentStep }"
+          class="lline"
+          :class="{ dn: idx < currentStep }"
         ></div>
-
-        <!-- Step Indicator: Higher z-index and solid background to cover the connector -->
-        <div class="stepper__dot">
-          <Check v-if="idx < currentStep" :size="14" />
-          <span v-else>{{ idx + 1 }}</span>
+      </div>
+      <div class="lbody">
+        <div
+          class="ltt"
+          :class="{
+            dn: idx < currentStep,
+            cu: idx === currentStep,
+          }"
+        >
+          {{ step.label }}
         </div>
-
-        <!-- Step Label -->
-        <span class="stepper__label">{{ step.label }}</span>
       </div>
     </div>
-  </div>
+  </nav>
 </template>
 
 <style scoped>
-.stepper {
-  position: relative;
-  padding: 0 2rem;
-  width: 100%;
-  max-width: 720px; /* Increased to accommodate all labels without overlap */
-  margin: 0 auto;
-}
-.stepper__track {
-  position: absolute;
-  top: 16px;
-  left: calc(2rem + 16px);
-  right: calc(2rem + 16px);
-  height: 3px;
-  background: var(--bd);
-  border-radius: 4px;
-  z-index: 0;
-}
-.stepper__track-fill {
-  height: 100%;
-  background: var(--on);
-  border-radius: 4px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.stepper__steps {
+.ledger {
   display: flex;
-  justify-content: space-between;
-  position: relative;
-  z-index: 1;
+  flex-direction: column;
 }
 
-.stepper__step {
+.lrow {
+  display: flex;
+  gap: 14px;
+}
+
+.lcol {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+}
+
+.lt {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: all var(--transition-fast);
+}
+
+.lt.dn {
+  background: var(--onbg);
+  color: var(--ontx);
+}
+
+.lt.cu {
+  background: var(--pri);
+  color: var(--on-pri);
+  box-shadow: 0 0 0 4px var(--pribg);
+}
+
+.lt.td {
+  background: var(--sbg);
+  color: var(--tx3);
+  border: 1px solid var(--bd2);
+}
+
+.lline {
+  width: 2px;
   flex: 1;
-  min-width: 100px;
-  position: relative;
+  min-height: 14px;
+  margin: 4px 0;
+  background: var(--bd2);
+  border-radius: 1px;
+  transition: background var(--transition-fast);
 }
 
-/* Connector Logic: Hidden behind the solid dots */
-.stepper__connector {
-  position: absolute;
-  top: 16px;
-  left: 50%; /* Start at center of current dot */
-  width: 100%; /* Reach to center of next dot */
-  height: 4px;
-  background: var(--bd);
-  z-index: 0;
-  transition: background 0.4s ease;
-}
-
-.stepper__connector--filled {
+.lline.dn {
   background: var(--on);
 }
 
-.stepper__dot {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
+.lbody {
+  padding-bottom: 18px;
+  min-width: 0;
 }
 
-.stepper__label {
-  font-size: 0.85rem;
+.ltt {
+  font-size: 14px;
   font-weight: 500;
-  transition: all 0.3s ease;
-  text-align: center;
-  line-height: 1.3;
-  white-space: nowrap;
+  color: var(--tx3);
+  line-height: 38px;
+  transition: color var(--transition-fast);
 }
 
-/* Completed State */
-.stepper__step--completed .stepper__dot {
-  background: var(--onbg);
-  border: 2px solid var(--on);
-  color: var(--ontx);
-  box-shadow: var(--shadow-sm);
-}
-
-.stepper__step--completed .stepper__label {
-  color: var(--ontx);
-}
-
-/* Active State */
-.stepper__step--active .stepper__dot {
-  background: var(--surf);
-  border: 2px solid var(--pri);
-  color: var(--pri);
-  box-shadow: var(--shadow-md);
-  transform: scale(1.1);
-}
-
-.stepper__step--active .stepper__label {
+.ltt.cu {
   color: var(--tx);
-}
-.stepper__step--upcoming .stepper__dot {
-  background: var(--bg);
-  color: var(--tx3);
-  border: 1px solid var(--bd2);
-  /* Responsive Overrides */
-  @media (max-width: 1100px) {
-    .stepper__step {
-      min-width: 120px;
-    }
-  }
-}
-.stepper__step--upcoming .stepper__label {
-  color: var(--tx3);
+  font-weight: 600;
 }
 
-@media (max-width: 1000px) {
-  .stepper {
-    padding: 0 1rem;
-  }
+.ltt.dn {
+  color: var(--tx2);
+}
 
-  .stepper__step {
-    min-width: 0;
-  }
-
-  .stepper__connector {
-    top: 14px;
-    height: 3px;
-  }
-
-  .stepper__dot {
-    width: 28px;
-    height: 28px;
-    font-size: 0.75rem;
-  }
-
-  .stepper__label {
-    position: absolute;
-    top: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    pointer-events: none;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .stepper__step--active .stepper__label {
-    opacity: 1;
-    position: relative;
-    top: 0;
-    transform: none;
-    left: 0;
-    margin-top: 10px;
-    font-size: 1rem;
-    letter-spacing: 0.01em;
-  }
-
-  .stepper__step:not(.stepper__step--active) .stepper__label {
+@media (max-width: 900px) {
+  .ledger {
     display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .stepper {
-    padding: 0 0.5rem;
-  }
-}
-
-/* Animations */
-.stepper__step--active .stepper__dot {
-  animation: pulse-ring 2s infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 var(--pribg);
-  }
-  70% {
-    box-shadow: 0 0 0 10px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 </style>

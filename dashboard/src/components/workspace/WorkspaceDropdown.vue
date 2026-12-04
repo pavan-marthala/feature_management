@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { useWorkspaceStore } from '@/stores/workspaceStore'
 import { useUiStore } from '@/stores/uiStore'
 import {
-  ChevronDown,
-  FolderKanban,
+  ChevronsUpDown,
   Plus,
   Check,
   Search,
 } from 'lucide-vue-next'
 
+defineProps<{
+  collapsed?: boolean
+}>()
+
 const workspaceStore = useWorkspaceStore()
 const uiStore = useUiStore()
-const router = useRouter()
 
 const isOpen = ref(false)
 const searchQuery = ref('')
@@ -26,6 +27,19 @@ const filteredWorkspaces = computed(() => {
     w => w.name.toLowerCase().includes(q) || w.description?.toLowerCase().includes(q)
   )
 })
+
+function initials(name?: string) {
+  if (!name) return 'W'
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .map(w => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'W'
+  )
+}
 
 function toggle() {
   isOpen.value = !isOpen.value
@@ -60,280 +74,281 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="ws-dropdown" ref="dropdownRef">
-    <button class="ws-dropdown__trigger" @click="toggle" :title="workspaceStore.selectedWorkspace?.name || 'Select Workspace'">
-      <div class="ws-dropdown__trigger-icon">
-        <FolderKanban :size="16" />
-      </div>
-      <span class="ws-dropdown__trigger-name">
-        {{ workspaceStore.selectedWorkspace?.name || 'No Workspace' }}
+  <div class="wsw" :class="{ col: collapsed }" ref="dropdownRef">
+    <button
+      type="button"
+      class="wsb"
+      :class="{ open: isOpen }"
+      aria-haspopup="listbox"
+      :aria-expanded="isOpen"
+      :title="workspaceStore.selectedWorkspace?.name || 'Select Workspace'"
+      @click="toggle"
+    >
+      <span class="av">{{ initials(workspaceStore.selectedWorkspace?.name) }}</span>
+      <span v-if="!collapsed" class="wst">
+        <b>{{ workspaceStore.selectedWorkspace?.name || 'No Workspace' }}</b>
+        <i>Workspace</i>
       </span>
-      <ChevronDown :size="14" class="ws-dropdown__chevron" :class="{ 'ws-dropdown__chevron--open': isOpen }" />
+      <ChevronsUpDown v-if="!collapsed" :size="16" class="wsb__chev" />
     </button>
 
     <Transition name="dropdown">
-      <div v-if="isOpen" class="ws-dropdown__popover">
-        <div class="ws-dropdown__search">
-          <Search :size="14" class="ws-dropdown__search-icon" />
+      <div v-if="isOpen" class="pop pws" role="listbox">
+        <div class="pws__search">
+          <Search :size="16" class="pws__search-ic" />
           <input
             v-model="searchQuery"
             type="text"
-            class="ws-dropdown__search-input"
+            class="pws__search-inp"
             placeholder="Search workspaces..."
             @click.stop
           />
         </div>
 
-        <div class="ws-dropdown__list">
+        <div class="pws__list">
           <button
             v-for="ws in filteredWorkspaces"
             :key="ws.id"
-            class="ws-dropdown__item"
-            :class="{ 'ws-dropdown__item--active': ws.id === workspaceStore.activeWorkspaceId }"
+            type="button"
+            class="pi"
+            :class="{ sel: ws.id === workspaceStore.activeWorkspaceId }"
+            role="option"
+            :aria-selected="ws.id === workspaceStore.activeWorkspaceId"
             @click="handleSelect(ws)"
           >
-            <div class="ws-dropdown__item-icon">
-              <FolderKanban :size="14" />
-            </div>
-            <div class="ws-dropdown__item-info">
-              <span class="ws-dropdown__item-name">{{ ws.name }}</span>
-              <span v-if="ws.description" class="ws-dropdown__item-desc">{{ ws.description }}</span>
-            </div>
-            <Check v-if="ws.id === workspaceStore.activeWorkspaceId" :size="14" class="ws-dropdown__item-check" />
+            <span class="av av--sm">{{ initials(ws.name) }}</span>
+            <span class="pi__info">
+              <span class="pi__name">{{ ws.name }}</span>
+              <span v-if="ws.description" class="pi__desc">{{ ws.description }}</span>
+            </span>
+            <Check
+              v-if="ws.id === workspaceStore.activeWorkspaceId"
+              :size="16"
+              :stroke-width="2.5"
+              class="pi__check"
+            />
           </button>
 
-          <div v-if="filteredWorkspaces.length === 0" class="ws-dropdown__empty">
-            <p>No workspaces found</p>
+          <div v-if="filteredWorkspaces.length === 0" class="pws__empty">
+            No workspaces found
           </div>
         </div>
 
-        <div class="ws-dropdown__footer">
-          <button class="ws-dropdown__create" @click="handleCreate">
-            <Plus :size="14" />
-            <span>Create Workspace</span>
-          </button>
-        </div>
+        <div class="pws__div" />
+        <button type="button" class="pi" @click="handleCreate">
+          <Plus :size="18" />
+          <span>Create workspace</span>
+        </button>
       </div>
     </Transition>
   </div>
 </template>
 
 <style scoped>
-.ws-dropdown {
+.wsw {
   position: relative;
   width: 100%;
 }
 
-.ws-dropdown__trigger {
+.wsb {
+  width: 100%;
+  font: inherit;
+  text-align: left;
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
   background: var(--sbg);
   border: 1px solid var(--sbd);
   color: var(--tx);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: all var(--transition-fast);
-  overflow: hidden;
-  white-space: nowrap;
+  transition: border-color var(--transition-fast);
 }
 
-.ws-dropdown__trigger:hover {
-  background: var(--sxh);
+.wsb:hover,
+.wsb.open {
   border-color: var(--bd2);
 }
 
-.ws-dropdown__trigger-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--pri);
-  display: flex;
-  align-items: center;
+.wsw.col .wsb {
+  padding: 4px;
   justify-content: center;
-  color: var(--on-pri);
-  flex-shrink: 0;
+  background: transparent;
+  border-color: transparent;
 }
 
-.ws-dropdown__trigger-name {
+.av {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--pri);
+  color: var(--on-pri);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.av--sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.wst {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   flex: 1;
-  text-align: left;
+  line-height: 1.25;
+}
+
+.wst b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ws-dropdown__chevron {
+.wst i {
+  font-style: normal;
+  font-size: 11px;
   color: var(--tx3);
-  flex-shrink: 0;
-  transition: transform var(--transition-fast);
 }
 
-.ws-dropdown__chevron--open {
-  transform: rotate(180deg);
+.wsb__chev {
+  color: var(--tx3);
+  flex: none;
 }
 
 /* Popover */
-.ws-dropdown__popover {
+.pop {
   position: absolute;
-  top: calc(100% + 6px);
+  z-index: 200;
+  background: var(--surf);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+}
+
+.pws {
   left: 0;
   right: 0;
+  top: calc(100% + 8px);
   min-width: 240px;
-  background: var(--surf);
-  border: 1px solid var(--bd);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  z-index: 200;
-  overflow: hidden;
 }
 
-/* Search */
-.ws-dropdown__search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--bd);
+.wsw.col .pws {
+  left: calc(100% + 18px);
+  right: auto;
+  top: 0;
+  width: 288px;
 }
 
-.ws-dropdown__search-icon {
+.pws__search {
+  position: relative;
+  padding: 4px 4px 6px;
+}
+
+.pws__search-ic {
+  position: absolute;
+  left: 14px;
+  top: 14px;
   color: var(--tx3);
-  flex-shrink: 0;
+  pointer-events: none;
 }
 
-.ws-dropdown__search-input {
-  flex: 1;
-  background: none;
-  border: none;
-  outline: none;
+.pws__search-inp {
+  font: inherit;
+  font-size: 13px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--bd2);
+  background: var(--field);
   color: var(--tx);
-  font-family: inherit;
-  font-size: 0.8rem;
+  padding: 0 12px 0 34px;
+  width: 100%;
 }
 
-.ws-dropdown__search-input::placeholder {
+.pws__search-inp::placeholder {
   color: var(--tx3);
 }
 
-/* List */
-.ws-dropdown__list {
+.pws__list {
   max-height: 240px;
   overflow-y: auto;
-  padding: 4px;
 }
 
-.ws-dropdown__item {
+.pi {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
   padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: none;
-  border: none;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
   color: var(--tx);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.8rem;
   text-align: left;
-  transition: all var(--transition-fast);
 }
 
-.ws-dropdown__item:hover {
+.pi:hover {
   background: var(--bg);
 }
 
-.ws-dropdown__item--active {
+.pi.sel {
   background: var(--pribg);
-}
-
-.ws-dropdown__item-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--bg);
-  border: 1px solid var(--bd);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tx2);
-  flex-shrink: 0;
-}
-
-.ws-dropdown__item--active .ws-dropdown__item-icon {
-  background: var(--pribg);
-  border-color: var(--pri);
   color: var(--pritx);
 }
 
-.ws-dropdown__item-info {
+.pi__info {
   flex: 1;
   min-width: 0;
+  line-height: 1.25;
 }
 
-.ws-dropdown__item-name {
+.pi__name {
   display: block;
-  font-weight: 600;
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ws-dropdown__item-desc {
-  display: block;
-  color: var(--tx3);
-  font-size: 0.7rem;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 1px;
-}
-
-.ws-dropdown__item-check {
-  color: var(--pri);
-  flex-shrink: 0;
-}
-
-.ws-dropdown__empty {
-  padding: 16px;
-  text-align: center;
-  color: var(--tx3);
-  font-size: 0.8rem;
-}
-
-/* Footer */
-.ws-dropdown__footer {
-  border-top: 1px solid var(--bd);
-  padding: 4px;
-}
-
-.ws-dropdown__create {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: none;
-  border: none;
-  color: var(--tx2);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.8rem;
   font-weight: 500;
-  transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ws-dropdown__create:hover {
-  background: var(--bg);
-  color: var(--pritx);
+.pi__desc {
+  display: block;
+  font-size: 12px;
+  color: var(--tx3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi__check {
+  color: var(--on);
+  flex: none;
+}
+
+.pws__empty {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--tx3);
+  text-align: center;
+}
+
+.pws__div {
+  height: 1px;
+  background: var(--bd);
+  margin: 6px 4px;
 }
 
 /* Transitions */

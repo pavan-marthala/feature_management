@@ -51,6 +51,14 @@ async function handleDelete() {
 function onPageChange(page: number) {
   envStore.fetchEnvironments(page - 1, envStore.pagination.size);
 }
+
+function getEnvColor(envName: string) {
+  const n = envName.toLowerCase();
+  if (n === "staging") return "var(--pri)";
+  if (n === "prod") return "var(--tx)";
+  if (n === "dev") return "var(--tx3)";
+  return "var(--on)";
+}
 </script>
 
 <template>
@@ -127,7 +135,10 @@ function onPageChange(page: number) {
             </button>
           </div>
         </div>
-        <h3 class="env-card__name">{{ env.name }}</h3>
+        <h3 class="env-card__name">
+          <span class="env-card__dot" :style="{ background: getEnvColor(env.name) }" />
+          <span class="mono">{{ env.name }}</span>
+        </h3>
         <p class="env-card__desc">{{ env.description || "No description" }}</p>
         <div v-if="env.owners?.length" class="env-card__footer">
           <Users :size="14" />
@@ -179,25 +190,29 @@ function onPageChange(page: number) {
 }
 
 .envs-page__title {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+  margin: 0 0 4px;
 }
 
 .envs-page__subtitle {
   color: var(--tx2);
-  font-size: 0.875rem;
-  margin-top: 4px;
+  font-size: 15px;
+  margin: 0;
 }
 
 .envs-page__filters {
-  max-width: 400px;
+  max-width: 340px;
 }
 
 /* Grid */
 .envs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 .env-card {
@@ -214,14 +229,14 @@ function onPageChange(page: number) {
 }
 
 .env-card__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--pri);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--pribg);
+  color: var(--pritx);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--on-pri);
 }
 
 .env-card__actions {
@@ -230,10 +245,24 @@ function onPageChange(page: number) {
 }
 
 .env-card__name {
-  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
   transition: color var(--transition-fast);
+}
+
+.env-card__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 .env-card__name:hover {

@@ -1,138 +1,167 @@
 <script setup lang="ts">
-import { Layers, FolderKanban, Flag, Zap, ArrowRight } from 'lucide-vue-next'
+import { Layers, FolderKanban, Flag, ArrowRight } from 'lucide-vue-next'
 
 const emit = defineEmits<{ next: [] }>()
 </script>
 
 <template>
-  <div class="welcome">
-    <div class="welcome__hero animate-fadeInUp">
-      <div class="welcome__icon-row">
-        <div class="welcome__floating-card welcome__floating-card--1">
-          <Layers :size="24" />
-          <span>Environments</span>
-        </div>
-        <div class="welcome__floating-card welcome__floating-card--2">
-          <FolderKanban :size="24" />
-          <span>Workspaces</span>
-        </div>
-        <div class="welcome__floating-card welcome__floating-card--3">
-          <Flag :size="24" />
-          <span>Features</span>
-        </div>
-      </div>
-
-      <h1 class="welcome__title">
-        <Zap :size="32" class="welcome__title-icon" />
-        Welcome to Feature Management
-      </h1>
-      <p class="welcome__subtitle">
+  <section class="welcome">
+    <div class="welcome__hero">
+      <div class="eb">Guided setup · about 2 minutes</div>
+      <h1 class="h1 hero-h">Welcome to Feature Management</h1>
+      <p class="lead">
         Set up your environments, workspace, and workflow in under 2 minutes.
       </p>
-      <p class="welcome__hint">This guided setup will walk you through everything step by step.</p>
-
-      <button class="welcome__cta" @click="emit('next')">
+      <p class="welcome__hint">
+        This guided setup will walk you through everything step by step.
+      </p>
+      <button type="button" class="btn btn-p welcome__cta" @click="emit('next')">
         Let's Get Started
         <ArrowRight :size="18" />
       </button>
     </div>
-  </div>
+
+    <div class="tiles welcome__cards">
+      <div class="card welcome__card">
+        <span class="welcome__card-icon welcome__card-icon--pri">
+          <Layers :size="20" />
+        </span>
+        <div class="welcome__card-title">Environments</div>
+        <div class="welcome__card-desc">Deployment targets like dev, staging, and production.</div>
+      </div>
+
+      <div class="card welcome__card">
+        <span class="welcome__card-icon welcome__card-icon--pri">
+          <FolderKanban :size="20" />
+        </span>
+        <div class="welcome__card-title">Workspaces</div>
+        <div class="welcome__card-desc">A project boundary for a service or product area.</div>
+      </div>
+
+      <div class="card welcome__card">
+        <span class="welcome__card-icon welcome__card-icon--on">
+          <Flag :size="20" />
+        </span>
+        <div class="welcome__card-title">Features</div>
+        <div class="welcome__card-desc">Flags you promote safely through your pipeline.</div>
+      </div>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.welcome {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60vh;
-  text-align: center;
-}
-
 .welcome__hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  max-width: 600px;
+  max-width: 640px;
+  margin-bottom: 40px;
 }
 
-.welcome__icon-row {
-  display: flex;
-  gap: 1.5rem;
-  margin-bottom: 1rem;
+.eb {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ontx);
+  margin-bottom: 12px;
 }
 
-.welcome__floating-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 1.25rem 1.5rem;
-  background: var(--surf);
-  border: 1px solid var(--bd);
-  border-radius: var(--radius-lg);
-  color: var(--tx2);
-  font-size: 0.8rem;
+.h1 {
+  margin: 0 0 12px;
+  font-size: 56px;
+  line-height: 1.08;
   font-weight: 600;
-  animation: float 4s ease-in-out infinite;
+  letter-spacing: -0.04em;
+  color: var(--tx);
 }
 
-.welcome__floating-card--1 { animation-delay: 0s; color: var(--on); }
-.welcome__floating-card--2 { animation-delay: 0.5s; color: var(--pri); }
-.welcome__floating-card--3 { animation-delay: 1s; color: var(--pritx); }
-
-.welcome__floating-card span { color: var(--tx2); }
-
-.welcome__title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  line-height: 1.2;
-}
-
-.welcome__title-icon { color: var(--pri); }
-
-.welcome__subtitle {
-  font-size: 1.1rem;
-  color: var(--tx2);
+.lead {
+  margin: 0 0 8px;
+  font-size: 19px;
   line-height: 1.6;
+  color: var(--tx2);
+  max-width: 60ch;
 }
 
 .welcome__hint {
-  font-size: 0.8rem;
+  margin: 0 0 32px;
   color: var(--tx3);
+  font-size: 15px;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 500;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background var(--transition-fast);
+}
+
+.btn-p {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+
+.btn-p:hover {
+  background: var(--prih);
 }
 
 .welcome__cta {
+  height: 54px;
+  padding: 0 30px;
+  font-size: 16px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.welcome__card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 1rem;
-  padding: 14px 32px;
-  background: var(--pri);
-  color: var(--on-pri);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 1rem;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: var(--shadow-sm);
+  justify-content: center;
+  margin-bottom: 12px;
 }
 
-.welcome__cta:hover {
-  background: var(--prih);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+.welcome__card-icon--pri {
+  background: var(--pribg);
+  color: var(--pritx);
 }
 
-@media (max-width: 640px) {
-  .welcome__title { font-size: 1.75rem; }
-  .welcome__icon-row { gap: 0.75rem; }
-  .welcome__floating-card { padding: 1rem; font-size: 0.7rem; }
+.welcome__card-icon--on {
+  background: var(--onbg);
+  color: var(--ontx);
+}
+
+.welcome__card-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--tx);
+}
+
+.welcome__card-desc {
+  font-size: 14px;
+  color: var(--tx2);
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .hero-h {
+    font-size: 38px;
+  }
 }
 </style>

@@ -1,47 +1,100 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useWorkspaceStore } from '@/stores/workspaceStore'
-import GlassCard from '@/components/ui/GlassCard.vue'
-import {
-  FolderKanban, ArrowRight, Loader2, AlertCircle, Flag, Layers,
-} from 'lucide-vue-next'
+import { useEnvironmentStore } from '@/stores/environmentStore'
+import type { Workspace } from '@/types'
+import { ArrowRight, Loader2, AlertCircle, Flag, Layers, Check } from 'lucide-vue-next'
 
 const emit = defineEmits<{ next: [] }>()
 const onboarding = useOnboardingStore()
 const workspaceStore = useWorkspaceStore()
+const envStore = useEnvironmentStore()
 
 const name = ref('')
 const description = ref('')
 const creating = ref(false)
 const errorMsg = ref('')
+const existingWorkspace = ref<Workspace | null>(null)
 
 const examples = ['Checkout Service', 'Payment API', 'Auth Module', 'Notification Engine']
+
+onMounted(async () => {
+  try {
+    await workspaceStore.fetchWorkspaces(0, 50)
+    const matched =
+      (onboarding.createdWorkspaceId
+        ? workspaceStore.workspaces.find((w) => w.id === onboarding.createdWorkspaceId)
+        : undefined) ||
+      workspaceStore.selectedWorkspace ||
+      workspaceStore.workspaces[0]
+    if (matched) {
+      existingWorkspace.value = matched
+      name.value = matched.name
+      description.value = matched.description || ''
+      workspaceStore.selectWorkspace(matched)
+      onboarding.setWorkspaceId(matched.id)
+      onboarding.setOnboardingStatus('WORKSPACE_CREATED')
+    }
+  } catch {
+    // ignore
+  }
+})
+
+const wsInitials = computed(() => {
+  const words = name.value.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return 'WS'
+  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase()
+  return (words[0]![0]! + words[1]![0]!).toUpperCase()
+})
 
 function fillExample(example: string) {
   name.value = example
 }
 
+function continueWithExisting() {
+  if (!existingWorkspace.value) return
+  workspaceStore.selectWorkspace(existingWorkspace.value)
+  onboarding.setWorkspaceId(existingWorkspace.value.id)
+  onboarding.setOnboardingStatus('WORKSPACE_CREATED')
+  emit('next')
+}
+
 async function handleCreate() {
-  if (!name.value.trim()) {
+  const trimmed = name.value.trim()
+  if (!trimmed) {
     errorMsg.value = 'Workspace name is required'
     return
   }
+
+  // If workspace with this name already exists, select and continue instead of duplicating
+  const duplicate = workspaceStore.workspaces.find(
+    (w) => w.name.toLowerCase() === trimmed.toLowerCase(),
+  )
+  if (duplicate) {
+    existingWorkspace.value = duplicate
+    workspaceStore.selectWorkspace(duplicate)
+    onboarding.setWorkspaceId(duplicate.id)
+    onboarding.setOnboardingStatus('WORKSPACE_CREATED')
+    emit('next')
+    return
+  }
+
   creating.value = true
   errorMsg.value = ''
   try {
     // 1. Create workspace (store internally fetches workspaces to ensure sync)
     const wsResult = await workspaceStore.createWorkspace({
-      name: name.value.trim(),
+      name: trimmed,
       description: description.value.trim() || undefined,
     })
-    
+
     // 2. Set active workspace in the store
     const fullWs = workspaceStore.workspaces.find(w => w.id === wsResult.id)
     if (fullWs) {
       workspaceStore.selectWorkspace(fullWs)
     }
-    
+
     // 3. Update local explicit onboarding state
     onboarding.setWorkspaceId(wsResult.id)
     onboarding.setOnboardingStatus('WORKSPACE_CREATED')
@@ -60,277 +113,403 @@ async function handleCreate() {
 </script>
 
 <template>
-  <div class="step-ws">
-    <div class="step-ws__form animate-fadeInUp">
-      <h2 class="step-ws__title">
-        <FolderKanban :size="24" class="step-ws__title-icon" />
-        Create your first workspace
-      </h2>
-      <p class="step-ws__desc">
-        A workspace groups related features under one project boundary.
-        Think of it as an organizational scope for a microservice or product area.
-      </p>
+  <section class="step-ws">
+    <div class="eb">Step 5 of 7</div>
+    <h1 class="h1">Create your first workspace</h1>
+    <p class="lead">
+      A workspace groups related features under one project boundary.
+      Think of it as an organizational scope for a microservice or product area.
+    </p>
 
-      <div class="step-ws__field">
-        <label class="step-ws__label">Workspace Name *</label>
+    <div class="row2">
+      <div class="ws-form">
+        <label class="lab" for="wsn">
+          Workspace name <span class="req">*</span>
+        </label>
         <input
+          id="wsn"
           v-model="name"
           type="text"
-          class="step-ws__input"
+          class="inp"
           placeholder="e.g., Checkout Service"
           :disabled="creating"
         />
-        <div class="step-ws__examples">
+
+        <div class="ws-chips">
           <button
             v-for="ex in examples"
             :key="ex"
-            class="example-chip"
-            @click="fillExample(ex)"
             type="button"
+            class="chip"
+            @click="fillExample(ex)"
           >
             {{ ex }}
           </button>
         </div>
-      </div>
 
-      <div class="step-ws__field">
-        <label class="step-ws__label">Description <span class="optional">(optional)</span></label>
+        <label class="lab" for="wsd">
+          Description <span class="opt">(optional)</span>
+        </label>
         <textarea
+          id="wsd"
           v-model="description"
-          class="step-ws__textarea"
+          class="inp"
           placeholder="Manages payment and checkout feature flags"
           rows="3"
           :disabled="creating"
         />
       </div>
 
-      <div v-if="errorMsg" class="step-ws__error">
-        <AlertCircle :size="14" />
-        {{ errorMsg }}
+      <div class="card ws-preview">
+        <div class="lab ws-preview__label">Preview</div>
+        <div class="ws-preview__head">
+          <span class="ws-preview__avatar">{{ wsInitials }}</span>
+          <div class="ws-preview__meta">
+            <div class="ws-preview__title">{{ name || 'Your Workspace' }}</div>
+            <div class="ws-preview__envs">{{ envStore.environments.length }} environments</div>
+          </div>
+        </div>
+        <p class="ws-preview__desc">{{ description || 'Your workspace will contain:' }}</p>
+        <div class="ws-preview__badges">
+          <span class="badge bon">
+            <Flag :size="14" />
+            Feature flags
+          </span>
+          <span class="badge bpri">
+            <Layers :size="14" />
+            Organized features
+          </span>
+        </div>
       </div>
+    </div>
 
+    <div v-if="existingWorkspace" class="existing-banner">
+      <div class="existing-banner__info">
+        <span class="existing-banner__badge">
+          <Check :size="14" :stroke-width="2.5" />
+          Already created
+        </span>
+        <span class="existing-banner__name">{{ existingWorkspace.name }}</span>
+      </div>
       <button
-        class="btn btn--primary step-ws__cta"
-        :disabled="creating || !name.trim()"
-        @click="handleCreate"
+        type="button"
+        class="btn btn-p"
+        @click="continueWithExisting"
       >
-        <Loader2 v-if="creating" :size="16" class="spin" />
-        <template v-else>
-          Create Workspace
-          <ArrowRight :size="16" />
-        </template>
+        Continue
+        <ArrowRight :size="18" />
       </button>
     </div>
 
-    <div class="step-ws__preview animate-fadeInUp stagger-1">
-      <GlassCard gradient>
-        <div class="preview-header">
-          <div class="preview-icon">
-            <FolderKanban :size="20" />
-          </div>
-          <h4>{{ name || 'Your Workspace' }}</h4>
-        </div>
-        <p class="preview-desc">{{ description || 'Your workspace will contain:' }}</p>
-        <div class="preview-items">
-          <div class="preview-item">
-            <Flag :size="16" />
-            <span>Feature Flags</span>
-          </div>
-          <div class="preview-item">
-            <Layers :size="16" />
-            <span>Organized Features</span>
-          </div>
-        </div>
-      </GlassCard>
+    <div v-if="errorMsg" class="err-msg">
+      <AlertCircle :size="16" />
+      {{ errorMsg }}
     </div>
-  </div>
+
+    <div class="brow" v-if="!existingWorkspace || name.trim().toLowerCase() !== existingWorkspace.name.toLowerCase()">
+      <button
+        type="button"
+        class="btn btn-p"
+        :disabled="creating || !name.trim()"
+        @click="handleCreate"
+      >
+        <Loader2 v-if="creating" :size="18" class="spin" />
+        <template v-else>
+          Create Workspace
+          <ArrowRight :size="18" />
+        </template>
+      </button>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.step-ws {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 3rem;
-  align-items: start;
+.eb {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ontx);
+  margin-bottom: 12px;
 }
 
-.step-ws__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: -0.02em;
-}
-
-.step-ws__title-icon { color: var(--pri); }
-
-.step-ws__desc {
-  color: var(--tx2);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-top: 8px;
-}
-
-.step-ws__field { margin-top: 1.5rem; }
-
-.step-ws__label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--tx3);
-  display: block;
-  margin-bottom: 8px;
-}
-
-.optional { font-weight: 400; text-transform: none; }
-
-.step-ws__input,
-.step-ws__textarea {
-  width: 100%;
-  padding: 12px 16px;
-  background: var(--field);
-  border: 1px solid var(--bd2);
-  border-radius: var(--radius-md);
+.h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--tx);
-  font-family: inherit;
-  font-size: 0.9rem;
-  transition: border-color var(--transition-fast);
 }
 
-.step-ws__input:focus,
-.step-ws__textarea:focus {
-  border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+.lead {
+  margin: 0 0 32px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tx2);
+  max-width: 60ch;
 }
 
-.step-ws__textarea { resize: vertical; }
+.row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
 
-.step-ws__examples {
+.ws-form {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.lab {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tx2);
+  margin: 0 0 8px;
+  display: block;
+}
+
+.opt {
+  color: var(--tx3);
+  font-weight: 400;
+}
+
+.req {
+  color: var(--dtx);
+}
+
+.inp {
+  font: inherit;
+  font-size: 15px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--bd2);
+  background: var(--field);
+  color: var(--tx);
+  padding: 0 14px;
+  width: 100%;
+}
+
+textarea.inp {
+  height: auto;
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 96px;
+}
+
+.inp::placeholder {
+  color: var(--tx3);
+}
+
+.ws-chips {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
   flex-wrap: wrap;
+  margin: 12px 0 24px;
 }
 
-.example-chip {
-  padding: 4px 12px;
-  background: var(--surf);
+.chip {
+  font: inherit;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
   border: 1px solid var(--bd2);
-  border-radius: var(--radius-full);
+  background: var(--surf);
   color: var(--tx2);
-  font-size: 0.72rem;
-  font-family: inherit;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.example-chip:hover {
-  background: var(--pribg);
+.chip:hover {
   border-color: var(--pri);
   color: var(--pritx);
 }
 
-.step-ws__error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 1rem;
-  color: var(--dtx);
-  font-size: 0.8rem;
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 20px;
 }
 
-.step-ws__cta {
-  margin-top: 2rem;
-  padding: 12px 28px;
-  font-size: 0.9rem;
+.ws-preview {
+  flex: 0 1 300px;
+  min-width: 260px;
+  width: 100%;
 }
 
-/* Preview */
-.preview-header {
+.ws-preview__label {
+  margin-bottom: 14px;
+}
+
+.ws-preview__head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.preview-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+.ws-preview__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   background: var(--pri);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   color: var(--on-pri);
-}
-
-.preview-header h4 {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.preview-desc {
-  color: var(--tx3);
-  font-size: 0.8rem;
-  margin-bottom: 1rem;
-}
-
-.preview-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.preview-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tx2);
-  font-size: 0.85rem;
-  padding: 8px 12px;
-  background: var(--bg);
-  border-radius: var(--radius-sm);
-}
-
-/* Shared */
-.btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
+  justify-content: center;
   font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  font-size: 17px;
+  flex: none;
 }
 
-.btn--primary {
+.ws-preview__meta {
+  min-width: 0;
+}
+
+.ws-preview__title {
+  font-weight: 600;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+
+.ws-preview__envs {
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+.ws-preview__desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--tx2);
+  overflow-wrap: anywhere;
+}
+
+.ws-preview__badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bon {
+  background: var(--onbg);
+  color: var(--ontx);
+}
+
+.bpri {
+  background: var(--pribg);
+  color: var(--pritx);
+}
+
+.err-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--dtx);
+  font-size: 14px;
+}
+
+.brow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 0 20px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-p {
   background: var(--pri);
   color: var(--on-pri);
-  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn-p:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
-.btn--primary:disabled {
+.btn-p:disabled {
   background: var(--bd);
   color: var(--tx3);
   cursor: not-allowed;
-  box-shadow: none;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-@media (max-width: 768px) {
-  .step-ws { grid-template-columns: 1fr; }
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .h1 {
+    font-size: 30px;
+  }
+}
+
+.existing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: var(--onbg);
+  border: 1px solid var(--on);
+}
+
+.existing-banner__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.existing-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ontx);
+}
+
+.existing-banner__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
 }
 </style>

@@ -2,6 +2,7 @@
 import { computed, onMounted } from "vue";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 import OnboardingStepper from "@/components/onboarding/OnboardingStepper.vue";
+import ThemeSelector from "@/components/ui/ThemeSelector.vue";
 import StepWelcome from "@/components/onboarding/StepWelcome.vue";
 import StepEnvironments from "@/components/onboarding/StepEnvironments.vue";
 import StepWorkspace from "@/components/onboarding/StepWorkspace.vue";
@@ -9,7 +10,7 @@ import StepWorkflow from "@/components/onboarding/StepWorkflow.vue";
 import StepStages from "@/components/onboarding/StepStages.vue";
 import StepFeature from "@/components/onboarding/StepFeature.vue";
 import StepComplete from "@/components/onboarding/StepComplete.vue";
-import { Zap } from "lucide-vue-next";
+import { Zap, ArrowLeft } from "lucide-vue-next";
 
 const onboarding = useOnboardingStore();
 const step = computed(() => onboarding.currentStep);
@@ -29,190 +30,311 @@ function handleBack() {
 </script>
 
 <template>
-  <div class="onboarding">
-    <!-- Ambient background -->
-    <div class="onboarding__ambient" />
-
-    <!-- Top bar -->
-    <header class="onboarding__header">
-      <div class="onboarding__logo">
-        <Zap :size="20" />
-        <span>Feature Management</span>
+  <div class="shell">
+    <!-- Left Sidebar -->
+    <aside class="side">
+      <div class="brand">
+        <span class="brand__icon">
+          <Zap :size="18" />
+        </span>
+        <span class="brand__name">Feature Management</span>
       </div>
 
       <OnboardingStepper
-        v-if="stepIndex > 0"
         :current-step="stepIndex"
         :total-steps="7"
-        class="onboarding__stepper"
+        class="side__ledger"
       />
 
-      <div class="onboarding__header-right">
+      <div class="side__theme">
+        <ThemeSelector variant="sidebar" />
+      </div>
+    </aside>
+
+    <!-- Elevated Main Panel -->
+    <main class="main">
+      <div class="mtop">
         <button
           v-if="stepIndex >= 1 && stepIndex < 6"
+          type="button"
           class="skip-btn"
           @click="onboarding.goToStep('COMPLETED')"
         >
           Skip setup
         </button>
       </div>
-    </header>
 
-    <!-- Content -->
-    <main class="onboarding__content">
-      <Transition name="step-slide" mode="out-in">
-        <StepWelcome v-if="step === 'WELCOME'" :key="0" @next="handleNext" />
-        <StepEnvironments v-else-if="step === 'ENV_SETUP'" :key="1" @next="handleNext" />
-        <StepWorkflow v-else-if="step === 'WORKFLOW_SETUP'" :key="2" @next="handleNext" />
-        <StepStages v-else-if="step === 'STAGES_SETUP'" :key="3" @next="handleNext" />
-        <StepWorkspace v-else-if="step === 'WORKSPACE_SETUP'" :key="4" @next="handleNext" />
-        <StepFeature v-else-if="step === 'FEATURE_SETUP'" :key="5" @next="handleNext" />
-        <StepComplete v-else-if="step === 'COMPLETED'" :key="6" />
-      </Transition>
+      <div class="wrap">
+        <!-- Mobile / Tablet Progress Bar -->
+        <div class="mbar" aria-hidden="true">
+          <div class="mbar__text">
+            <span>Step {{ stepIndex + 1 }} of 7</span>
+          </div>
+          <div class="mbar__segs">
+            <span
+              v-for="i in 7"
+              :key="i"
+              class="mbar__seg"
+              :class="{
+                'mbar__seg--done': i - 1 < stepIndex,
+                'mbar__seg--curr': i - 1 === stepIndex,
+              }"
+            />
+          </div>
+        </div>
+
+        <Transition name="step-slide" mode="out-in">
+          <StepWelcome v-if="step === 'WELCOME'" :key="0" @next="handleNext" />
+          <StepEnvironments v-else-if="step === 'ENV_SETUP'" :key="1" @next="handleNext" />
+          <StepWorkflow v-else-if="step === 'WORKFLOW_SETUP'" :key="2" @next="handleNext" />
+          <StepStages v-else-if="step === 'STAGES_SETUP'" :key="3" @next="handleNext" />
+          <StepWorkspace v-else-if="step === 'WORKSPACE_SETUP'" :key="4" @next="handleNext" />
+          <StepFeature v-else-if="step === 'FEATURE_SETUP'" :key="5" @next="handleNext" />
+          <StepComplete v-else-if="step === 'COMPLETED'" :key="6" />
+        </Transition>
+
+        <!-- Footer navigation -->
+        <div v-if="stepIndex > 0 && stepIndex < 6" class="onboarding__footer">
+          <button type="button" class="nav-btn nav-btn--back" @click="handleBack">
+            <ArrowLeft :size="18" />
+            Back
+          </button>
+        </div>
+      </div>
     </main>
-
-    <!-- Footer navigation -->
-    <footer v-if="stepIndex > 0 && stepIndex < 6" class="onboarding__footer">
-      <button class="nav-btn nav-btn--back" @click="handleBack">← Back</button>
-    </footer>
   </div>
 </template>
 
 <style scoped>
-.onboarding {
-  min-height: 100vh;
+.shell {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--shellbg);
+  color: var(--tx);
+}
+
+.side {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 300px;
+  background: transparent;
+  color: var(--tx);
+  padding: 28px 24px 20px;
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow: hidden;
-}
-
-.onboarding__ambient {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--bg);
-}
-
-/* Header */
-.onboarding__header {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 2rem;
-  gap: 2rem;
+  gap: 32px;
 }
 
-.onboarding__logo {
+.brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--pri);
-  font-weight: 700;
-  font-size: 0.9rem;
-  white-space: nowrap;
+  gap: 10px;
 }
 
-.onboarding__stepper {
-  flex: 1;
-  max-width: 600px;
+.brand__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--pri);
+  color: var(--on-pri);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
 }
 
-.onboarding__header-right {
-  min-width: 100px;
+.brand__name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+
+.side__ledger {
+  flex: 1 1 auto;
+}
+
+.side__theme {
+  flex: none;
+}
+
+.main {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 312px;
+  right: 12px;
+  background: var(--surf);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--bd);
+  overflow: auto;
+  padding: 24px 56px 72px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mtop {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 24px;
 }
 
 .skip-btn {
-  background: none;
-  border: none;
-  color: var(--tx3);
-  font-size: 0.8rem;
-  font-family: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--tx2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
   cursor: pointer;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
 }
 
 .skip-btn:hover {
   color: var(--tx);
-  background: var(--surf);
 }
 
-/* Content */
-.onboarding__content {
-  flex: 1;
+.wrap {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.mbar {
+  display: none;
+  margin-bottom: 24px;
+}
+
+.mbar__text {
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 2rem 3rem 4rem;
-  overflow-y: auto;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--tx2);
+  margin-bottom: 8px;
 }
 
-/* Footer */
+.mbar__segs {
+  display: flex;
+  gap: 4px;
+}
+
+.mbar__seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bd);
+}
+
+.mbar__seg--done {
+  background: var(--on);
+}
+
+.mbar__seg--curr {
+  background: var(--pri);
+}
+
 .onboarding__footer {
-  padding: 1rem 2rem 1.5rem;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bd);
   display: flex;
   justify-content: flex-start;
 }
 
-.nav-btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
 .nav-btn--back {
-  background: none;
-  color: var(--tx3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast);
 }
 
 .nav-btn--back:hover {
   color: var(--tx);
-  background: var(--surf);
 }
 
 /* Step transitions */
 .step-slide-enter-active {
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .step-slide-leave-active {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .step-slide-enter-from {
   opacity: 0;
-  transform: translateX(30px);
+  transform: translateY(8px);
 }
 
 .step-slide-leave-to {
   opacity: 0;
-  transform: translateX(-20px);
+  transform: translateY(-6px);
 }
 
-@media (max-width: 768px) {
-  .onboarding__header {
-    flex-wrap: wrap;
-    padding: 1rem;
-    gap: 1rem;
+@media (max-width: 900px) {
+  .shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
   }
 
-  .onboarding__stepper {
-    order: 3;
-    width: 100%;
-    max-width: 100%;
+  .side {
+    position: static;
+    width: auto;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    gap: 12px;
   }
 
-  .onboarding__content {
-    padding: 1.5rem 1rem;
+  .side__theme :deep(.theme-selector--sidebar) {
+    width: auto;
+  }
+
+  .side__theme :deep(.theme-selector__label) {
+    display: none;
+  }
+
+  .side__theme :deep(.theme-selector__menu) {
+    bottom: auto;
+    top: calc(100% + 4px);
+    left: auto;
+    right: 0;
+  }
+
+  .main {
+    position: static;
+    margin: 0 8px 8px;
+    border-radius: 20px;
+    padding: 16px 16px 48px;
+    flex: 1;
+  }
+
+  .mbar {
+    display: block;
   }
 }
 </style>

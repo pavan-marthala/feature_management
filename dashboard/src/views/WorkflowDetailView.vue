@@ -345,40 +345,42 @@ async function savePipelineOrder() {
 }
 
 .icon-box {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
   background: var(--pri);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--on-pri);
-  box-shadow: var(--shadow-md);
+  flex: none;
 }
 
 .page-title {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
   letter-spacing: -0.02em;
+  margin: 0 0 6px;
 }
 
 .metadata {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 10px;
 }
 
 .version {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: var(--tx3);
-  font-family: monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 .content-grid {
   display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
 }
 
 .section-header {
@@ -401,10 +403,7 @@ async function savePipelineOrder() {
 }
 
 .orchestration-card {
-  padding: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  padding: 24px !important;
 }
 
 /* Sidebar */

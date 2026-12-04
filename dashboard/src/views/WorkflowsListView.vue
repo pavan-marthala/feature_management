@@ -205,12 +205,15 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .wf-list__title {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 10px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+  margin: 0 0 4px;
 }
 
 .wf-list__title-icon {
@@ -219,18 +222,18 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 
 .wf-list__subtitle {
   color: var(--tx2);
-  font-size: 0.95rem;
-  margin-top: 6px;
+  font-size: 15px;
+  margin: 0;
 }
 
 .wf-list__search {
-  max-width: 400px;
+  max-width: 340px;
 }
 
 .wf-list__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 /* Workflow Card */
@@ -260,9 +263,9 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 }
 
 .wf-card__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: var(--pri);
   display: flex;
   align-items: center;
@@ -272,8 +275,8 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 
 
 .wf-card__name {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .wf-card__stats {
@@ -366,8 +369,7 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .modal-actions {
@@ -381,28 +383,27 @@ async function handleDeleteWorkflow(id: string, version: number, event: Event) {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  font-size: 0.85rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  border: none;
-  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+  transition: background var(--transition-fast);
   white-space: nowrap;
 }
 
 .btn--primary {
   background: var(--pri);
   color: var(--on-pri);
-  box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
 .btn--primary:disabled {

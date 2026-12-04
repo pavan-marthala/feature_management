@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useUiStore } from '@/stores/uiStore'
 import { useWorkspaceStore } from '@/stores/workspaceStore'
+import { useFeatureStore } from '@/stores/featureStore'
+import { useWorkflowStore } from '@/stores/workflowStore'
+import { useEnvironmentStore } from '@/stores/environmentStore'
 import ThemeSelector from '@/components/ui/ThemeSelector.vue'
 import WorkspaceDropdown from '@/components/workspace/WorkspaceDropdown.vue'
 import WorkspaceFormModal from '@/components/modals/WorkspaceFormModal.vue'
@@ -11,128 +14,160 @@ import FeatureFormModal from '@/components/modals/FeatureFormModal.vue'
 import {
   Flag,
   Layers,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Menu,
+  ChevronsLeft,
+  ChevronsRight,
   GitBranch,
+  Zap,
 } from 'lucide-vue-next'
 
 const uiStore = useUiStore()
 const workspaceStore = useWorkspaceStore()
+const featureStore = useFeatureStore()
+const workflowStore = useWorkflowStore()
+const environmentStore = useEnvironmentStore()
 const route = useRoute()
-const mobileDrawerOpen = ref(false)
 
-function closeMobileDrawer() {
-  mobileDrawerOpen.value = false
-}
-
-const navItems = [
-  { to: '/features', label: 'Features', icon: Flag },
-  { to: '/workflows', label: 'Workflows', icon: GitBranch },
-  { to: '/environments', label: 'Environments', icon: Layers },
-]
+const navItems = computed(() => [
+  {
+    to: '/features',
+    label: 'Features',
+    icon: Flag,
+    count: featureStore.pagination.totalItems || featureStore.features.length,
+  },
+  {
+    to: '/workflows',
+    label: 'Workflows',
+    icon: GitBranch,
+    count: workflowStore.pagination.totalItems || workflowStore.workflows.length,
+  },
+  {
+    to: '/environments',
+    label: 'Environments',
+    icon: Layers,
+    count: environmentStore.pagination.totalItems || environmentStore.environments.length,
+  },
+])
 
 function isActive(item: { to: string }) {
   return route.path.startsWith(item.to)
 }
+
+const currentSectionName = computed(() => {
+  if (route.path.startsWith('/workflows')) return 'Workflows'
+  if (route.path.startsWith('/environments')) return 'Environments'
+  return 'Features'
+})
+
+function wsInitials(name?: string) {
+  if (!name) return 'W'
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .map(w => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'W'
+  )
+}
 </script>
 
 <template>
-  <div class="layout"
-    :class="{ 'layout--collapsed': uiStore.sidebarCollapsed, 'layout--mobile-open': mobileDrawerOpen }">
-    <!-- Ambient Background -->
-    <div class="bg-ambient"></div>
-
-    <!-- Mobile Header Bar (always visible on mobile) -->
-    <header class="mobile-header">
-      <button class="mobile-header__menu" @click="mobileDrawerOpen = true">
-        <Menu :size="20" />
-      </button>
-      <div class="mobile-header__ws">
+  <div class="shell" :class="{ col: uiStore.sidebarCollapsed }">
+    <!-- Mobile / Tablet Topbar -->
+    <header class="topbar">
+      <span class="logo">
+        <Zap :size="18" />
+      </span>
+      <div class="topbar__ws">
         <WorkspaceDropdown />
+      </div>
+      <div class="spacer" />
+      <div class="topbar__theme">
+        <ThemeSelector variant="default" />
       </div>
     </header>
 
-    <!-- Overlay for mobile drawer -->
-    <Transition name="fade">
-      <div v-if="mobileDrawerOpen" class="mobile-overlay" @click="closeMobileDrawer"></div>
-    </Transition>
-
-    <!-- Sidebar -->
-    <aside class="sidebar" id="main-sidebar">
-      <div class="sidebar__header">
-        <div class="sidebar__logo">
-          <div class="sidebar__logo-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
-              <g fill="currentColor">
-                <path fill-opacity="0" stroke="currentColor" stroke-dasharray="54" stroke-linecap="round"
-                  stroke-linejoin="round" stroke-width="2"
-                  d="M12 7h5c2.76 0 5 2.24 5 5c0 2.76 -2.24 5 -5 5h-10c-2.76 0 -5 -2.24 -5 -5c0 -2.76 2.24 -5 5 -5Z">
-                  <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="54;0" />
-                  <animate fill="freeze" attributeName="fill-opacity" begin="0.6s" dur="0.15s" to="0.3" />
-                </path>
-                <circle cx="17" cy="12" r="3" opacity="0">
-                  <animate fill="freeze" attributeName="opacity" begin="0.6s" dur="0.2s" to="1" />
-                </circle>
-              </g>
-            </svg>
-          </div>
-          <Transition name="fade">
-            <span v-if="!uiStore.sidebarCollapsed" class="sidebar__logo-text">
-              Feature <span class="sidebar__logo-accent">Management</span>
-            </span>
-          </Transition>
-        </div>
+    <!-- Desktop Sidebar -->
+    <aside class="side" :class="{ col: uiStore.sidebarCollapsed }" id="main-sidebar">
+      <div class="srow">
+        <span class="logo">
+          <Zap :size="18" />
+        </span>
+        <span v-if="!uiStore.sidebarCollapsed" class="lbl brand">Feature Management</span>
       </div>
 
-      <!-- Workspace Dropdown (desktop sidebar only) -->
-      <div v-if="!uiStore.sidebarCollapsed" class="sidebar__workspace-dropdown">
-        <WorkspaceDropdown />
-      </div>
+      <WorkspaceDropdown :collapsed="uiStore.sidebarCollapsed" />
 
-      <nav class="sidebar__nav">
-        <RouterLink v-for="item in navItems" :key="item.to" :to="item.to" class="sidebar__link"
-          :class="{ 'sidebar__link--active': isActive(item) }"
-          :title="uiStore.sidebarCollapsed ? item.label : undefined" @click="closeMobileDrawer">
-          <component :is="item.icon" :size="20" class="sidebar__link-icon" />
-          <Transition name="fade">
-            <span v-if="!uiStore.sidebarCollapsed" class="sidebar__link-label">
-              {{ item.label }}
-            </span>
-          </Transition>
-          <div v-if="isActive(item)" class="sidebar__link-indicator"></div>
+      <nav class="side__nav" aria-label="Main">
+        <RouterLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          class="nav"
+          :class="{ act: isActive(item) }"
+          :title="uiStore.sidebarCollapsed ? item.label : undefined"
+        >
+          <component :is="item.icon" :size="18" class="nav__ic" />
+          <span v-if="!uiStore.sidebarCollapsed" class="lbl">{{ item.label }}</span>
+          <span v-if="!uiStore.sidebarCollapsed && item.count > 0" class="cnt">{{ item.count }}</span>
         </RouterLink>
       </nav>
 
-      <div class="sidebar__theme-section">
+      <div class="spacer" />
+      <div class="sdiv" />
+
+      <div class="side__theme">
         <ThemeSelector variant="sidebar" :collapsed="uiStore.sidebarCollapsed" />
       </div>
 
-      <div class="sidebar__footer">
-        <button class="sidebar__toggle" @click="uiStore.toggleSidebar()"
-          :title="uiStore.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" id="sidebar-toggle">
-          <div class="sidebar__toggle-icon-wrapper">
-            <PanelLeftClose v-if="!uiStore.sidebarCollapsed" :size="20" />
-            <PanelLeftOpen v-else :size="20" />
-          </div>
-          <Transition name="fade">
-            <span v-if="!uiStore.sidebarCollapsed" class="sidebar__toggle-label">Collapse Menu</span>
-          </Transition>
-        </button>
-      </div>
+      <button
+        type="button"
+        class="sbtm"
+        :title="uiStore.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-label="uiStore.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        id="sidebar-toggle"
+        @click="uiStore.toggleSidebar()"
+      >
+        <ChevronsRight v-if="uiStore.sidebarCollapsed" :size="18" />
+        <ChevronsLeft v-else :size="18" />
+        <span v-if="!uiStore.sidebarCollapsed" class="lbl">Collapse Menu</span>
+      </button>
     </aside>
 
-    <!-- Main Area -->
-    <div class="main-area">
-      <!-- Page Content -->
-      <main class="content" id="main-content">
+    <!-- Elevated Main Content Panel -->
+    <main class="main" id="main-content">
+      <div class="in">
+        <div class="crumb">
+          <span class="crumb__av">{{ wsInitials(workspaceStore.selectedWorkspace?.name) }}</span>
+          <b>{{ workspaceStore.selectedWorkspace?.name || 'Workspace' }}</b>
+          <span>/</span>
+          <span>{{ currentSectionName }}</span>
+        </div>
+
         <router-view v-slot="{ Component }">
           <Transition name="page" mode="out-in">
             <component :is="Component" />
           </Transition>
         </router-view>
-      </main>
-    </div>
+      </div>
+    </main>
+
+    <!-- Mobile / Tablet Bottom Tab Bar -->
+    <nav class="tabbar" aria-label="Main">
+      <RouterLink
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="tab"
+        :class="{ act: isActive(item) }"
+      >
+        <span class="tdot">
+          <component :is="item.icon" :size="18" />
+        </span>
+        {{ item.label }}
+      </RouterLink>
+    </nav>
 
     <!-- Global Modals -->
     <WorkspaceFormModal />
@@ -142,317 +177,348 @@ function isActive(item: { to: string }) {
 </template>
 
 <style scoped>
-.layout {
-  display: flex;
-  min-height: 100vh;
+.shell {
   position: relative;
-}
-
-/* ===== Mobile Header Bar ===== */
-.mobile-header {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
-  z-index: 50;
-  background: var(--surf);
-  border-bottom: 1px solid var(--bd);
-  padding: 0 12px;
-  align-items: center;
-  gap: 8px;
-}
-
-.mobile-header__menu {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  border: 1px solid var(--bd);
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--shellbg);
   color: var(--tx);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
 }
 
-.mobile-header__ws {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ===== Sidebar ===== */
-.sidebar {
+/* Sidebar */
+.side {
   position: fixed;
-  top: 0;
   left: 0;
+  top: 0;
   bottom: 0;
-  width: var(--sidebar-width);
+  width: 264px;
+  background: transparent;
+  color: var(--sx);
+  padding: 20px 12px 16px;
   display: flex;
   flex-direction: column;
-  background: var(--shellbg);
-  border-right: 1px solid var(--sbd);
-  z-index: 100;
-  transition: width var(--transition-slow);
-  overflow: hidden;
+  gap: 16px;
+  z-index: 30;
+  transition: width 0.2s ease;
 }
 
-.layout--collapsed .sidebar {
-  width: var(--sidebar-collapsed-width);
+.side.col {
+  width: 72px;
 }
 
-.sidebar__header {
-  padding: 1.25rem;
-  border-bottom: 1px solid var(--sbd);
-}
-
-.sidebar__logo {
+.srow {
   display: flex;
   align-items: center;
   gap: 10px;
-  overflow: hidden;
+  padding: 4px 6px;
+  min-height: 40px;
+}
+
+.side.col .srow {
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--pri);
+  color: var(--on-pri);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx);
   white-space: nowrap;
 }
 
-.sidebar__logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--pri);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--on-pri);
-  flex-shrink: 0;
-}
-
-.sidebar__logo-text {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--tx);
-  letter-spacing: -0.02em;
-}
-
-.sidebar__logo-accent {
-  color: var(--pri);
-}
-
-/* Workspace Dropdown in Sidebar */
-.sidebar__workspace-dropdown {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--sbd);
-}
-
-/* Nav */
-.sidebar__nav {
-  flex: 1;
-  padding: 1rem 0.75rem;
+.side__nav {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow-y: auto;
 }
 
-.sidebar__link {
+.nav {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
+  padding: 0 12px;
+  height: 42px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
   color: var(--sx);
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all var(--transition-fast);
+  cursor: pointer;
   position: relative;
-  white-space: nowrap;
-  overflow: hidden;
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.sidebar__link:hover {
-  color: var(--tx);
+.nav:hover {
   background: var(--sxh);
-}
-
-.sidebar__link--active {
   color: var(--tx);
+}
+
+.nav.act {
   background: var(--sact);
+  color: var(--tx);
+  box-shadow: var(--shadow-sm);
 }
 
-.sidebar__link-icon {
-  flex-shrink: 0;
+.side.col .nav {
+  justify-content: center;
+  padding: 0;
 }
 
-.sidebar__link--active .sidebar__link-icon {
-  color: var(--pri);
+.nav__ic {
+  flex: none;
 }
 
-.sidebar__link-indicator {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 20px;
-  border-radius: 0 4px 4px 0;
-  background: var(--pri);
+.lbl {
+  flex: 1;
+  white-space: nowrap;
 }
 
-/* Theme Section */
-.sidebar__theme-section {
-  padding: 0 0.75rem 0.5rem 0.75rem;
-  display: flex;
-  flex-direction: column;
+.cnt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tx2);
+  background: var(--sxh);
+  border-radius: 10px;
+  padding: 0 8px;
+  line-height: 20px;
+  flex: none;
 }
 
-/* Footer */
-.sidebar__footer {
-  padding: 0.75rem;
-  border-top: 1px solid var(--sbd);
+.nav.act .cnt {
+  background: var(--tx);
+  color: var(--bg);
 }
 
-.sidebar__toggle {
+.spacer {
+  flex: 1;
+}
+
+.sdiv {
+  height: 1px;
+  background: var(--sbd);
+  margin: 0;
+}
+
+.side__theme :deep(.theme-selector__trigger--sidebar) {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--sx);
+  font-size: 14px;
+}
+
+.side.col .side__theme :deep(.theme-selector__trigger--sidebar) {
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+}
+
+.side.col .side__theme :deep(.theme-selector__menu) {
+  left: calc(100% + 18px);
+  bottom: 0;
+  width: 176px;
+}
+
+.sbtm {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 0 12px;
+  height: 40px;
+  border-radius: 10px;
+  border: 0;
   background: transparent;
-  border: none;
-  font-family: inherit;
   color: var(--sx);
   cursor: pointer;
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
-  width: 100%;
-  gap: 12px;
+  text-align: left;
 }
 
-.sidebar__toggle-icon-wrapper {
+.sbtm:hover {
+  background: var(--sxh);
+  color: var(--tx);
+}
+
+.side.col .sbtm {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Elevated Main Panel */
+.main {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  right: 12px;
+  left: 276px;
+  background: var(--surf);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--bd);
+  overflow: auto;
+  padding: 20px 32px 48px;
+  transition: left 0.2s ease;
+}
+
+.shell.col .main {
+  left: 84px;
+}
+
+.in {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--tx3);
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 28px;
+}
+
+.crumb b {
+  font-weight: 500;
+  color: var(--tx2);
+}
+
+.crumb__av {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--pri);
+  color: var(--on-pri);
+  font-size: 9px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* Mobile / Tablet Topbar & Tabbar */
+.topbar,
+.tabbar {
+  display: none;
+}
+
+.topbar__ws {
+  flex: 1;
+  max-width: 360px;
+  min-width: 0;
+}
+
+.topbar__theme :deep(.theme-selector__menu) {
+  bottom: auto;
+  top: calc(100% + 8px);
+  left: auto;
+  right: 0;
+}
+
+.tab {
+  flex: 1;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--tx3);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.tab.act {
+  color: var(--pritx);
+}
+
+.tab.act .tdot {
+  background: var(--pribg);
+}
+
+.tdot {
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.sidebar__toggle-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.sidebar__toggle:hover {
-  color: var(--tx);
-  background: var(--sxh);
-}
-
-/* ===== Main Area ===== */
-.main-area {
-  flex: 1;
-  margin-left: var(--sidebar-width);
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  transition: margin-left var(--transition-slow);
-  width: calc(100vw - var(--sidebar-width));
-  overflow-x: hidden;
-}
-
-.layout--collapsed .main-area {
-  margin-left: var(--sidebar-collapsed-width);
-  width: calc(100vw - var(--sidebar-collapsed-width));
-}
-
-/* ===== Content ===== */
-.content {
-  flex: 1;
-  padding: 2rem;
-  max-width: 1400px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-/* ===== Responsive ===== */
-
-/* Overlay */
-.mobile-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(4px);
-  z-index: 90;
-}
-
-/* Tablet */
 @media (max-width: 1024px) {
-  .sidebar {
-    width: var(--sidebar-collapsed-width);
-  }
-
-  .main-area {
-    margin-left: var(--sidebar-collapsed-width);
-    width: calc(100vw - var(--sidebar-collapsed-width));
-  }
-
-  .sidebar__logo-text,
-  .sidebar__link-label {
+  .side {
     display: none;
   }
 
-  .sidebar__toggle {
-    display: none;
-  }
-
-  .sidebar__workspace-dropdown {
-    display: none;
-  }
-}
-
-/* Mobile */
-@media (max-width: 640px) {
-  .mobile-header {
+  .topbar {
     display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    z-index: 30;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--tx);
   }
 
-  .mobile-overlay {
-    display: block;
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 30;
+    background: var(--surf);
+    border: 1px solid var(--bd);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   }
 
-  .sidebar {
-    width: 280px;
-    transform: translateX(-100%);
-    transition: transform var(--transition-slow);
-  }
-
-  .layout--mobile-open .sidebar {
-    transform: translateX(0);
-  }
-
-  .sidebar__logo-text,
-  .sidebar__link-label {
-    display: inline;
-  }
-
-  .sidebar__workspace-dropdown {
-    display: block;
-  }
-
-  /* Reset layout constraints for mobile */
-  .layout--collapsed .sidebar {
-    width: 280px;
-  }
-
-  .main-area,
-  .layout--collapsed .main-area {
-    margin-left: 0;
-    width: 100vw;
-  }
-
-  .content {
-    padding: 1rem;
-    padding-top: 72px;
-    /* Make room for fixed mobile header */
+  .shell.col .main,
+  .main {
+    left: 8px;
+    right: 8px;
+    top: 68px;
+    bottom: 84px;
+    border-radius: 20px;
+    padding: 16px 16px 28px;
   }
 }
 </style>

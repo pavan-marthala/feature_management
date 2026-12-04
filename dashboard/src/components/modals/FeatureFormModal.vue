@@ -7,7 +7,7 @@ import { useEnvironmentStore } from '@/stores/environmentStore'
 import { useUiStore } from '@/stores/uiStore'
 import Modal from '@/components/ui/Modal.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
-import { Plus, Minus, X } from 'lucide-vue-next'
+import { Plus, X, ToggleLeft, Shield, Globe, Clock } from 'lucide-vue-next'
 import type { FeatureStrategyType, FeatureCreateRequest, FeatureConfiguration, JWTClaimScope, JWTClaimRole, JWTClaimCustom } from '@/types'
 
 const featureStore = useFeatureStore()
@@ -48,6 +48,13 @@ const cronExpression = ref('')
 
 const submitting = ref(false)
 const errors = ref<Record<string, string>>({})
+
+const strategyOptions: { value: FeatureStrategyType; label: string; icon: typeof ToggleLeft }[] = [
+  { value: 'BooleanFeatureStrategy', label: 'Boolean Toggle', icon: ToggleLeft },
+  { value: 'JWTClaimFeatureStrategy', label: 'JWT Claim', icon: Shield },
+  { value: 'HTTPRequestFeatureStrategy', label: 'HTTP Request', icon: Globe },
+  { value: 'ScheduleFeatureStrategy', label: 'Schedule (Cron)', icon: Clock },
+]
 
 watch(selectedWorkflowId, async (newId) => {
   if (newId && newId !== workflowStore.selectedWorkflow?.id) {
@@ -359,46 +366,83 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
 
       <div class="form-section">
         <h3 class="section-title">Strategy Configuration</h3>
-        
+
         <div class="form-group">
-          <label class="form-label" for="strategy-select">Strategy Type *</label>
-          <select id="strategy-select" v-model="strategy" class="form-input form-select">
-            <option value="BooleanFeatureStrategy">Boolean Toggle</option>
-            <option value="JWTClaimFeatureStrategy">JWT Claim</option>
-            <option value="HTTPRequestFeatureStrategy">HTTP Request</option>
-            <option value="ScheduleFeatureStrategy">Schedule (Cron)</option>
-          </select>
+          <label class="form-label">Strategy Type *</label>
+          <div class="chips-row" role="group" aria-label="Strategy type">
+            <button
+              v-for="opt in strategyOptions"
+              :key="opt.value"
+              type="button"
+              class="chip"
+              :class="{ sel: strategy === opt.value }"
+              :aria-pressed="strategy === opt.value"
+              @click="strategy = opt.value"
+            >
+              <component :is="opt.icon" :size="16" />
+              {{ opt.label }}
+            </button>
+          </div>
         </div>
 
         <!-- Strategy Config Blocks -->
         <div v-if="strategy === 'BooleanFeatureStrategy'" class="strategy-config">
-          <div class="form-group form-group--inline">
-            <label class="form-label">Default Value</label>
-            <ToggleSwitch v-model="booleanValue" size="md" />
-            <span class="form-hint">{{ booleanValue ? 'True' : 'False' }}</span>
+          <div class="sfx-row">
+            <div>
+              <div class="sfx-t">Default Value</div>
+              <div class="sfx-s">Returned when no rule matches</div>
+            </div>
+            <div class="sfx-r">
+              <span class="sfx-v">{{ booleanValue ? 'True' : 'False' }}</span>
+              <ToggleSwitch v-model="booleanValue" size="md" />
+            </div>
           </div>
         </div>
 
         <div v-else-if="strategy === 'JWTClaimFeatureStrategy'" class="strategy-config">
           <div class="form-group">
             <label class="form-label">Claim Type</label>
-            <select v-model="jwtClaimType" class="form-input form-select">
-              <option value="scopes">Scopes</option>
-              <option value="roles">Roles</option>
-              <option value="custom">Custom Claims</option>
-            </select>
+            <div class="chips-row" role="group" aria-label="Claim type">
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: jwtClaimType === 'scopes' }"
+                :aria-pressed="jwtClaimType === 'scopes'"
+                @click="jwtClaimType = 'scopes'"
+              >
+                Scopes
+              </button>
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: jwtClaimType === 'roles' }"
+                :aria-pressed="jwtClaimType === 'roles'"
+                @click="jwtClaimType = 'roles'"
+              >
+                Roles
+              </button>
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: jwtClaimType === 'custom' }"
+                :aria-pressed="jwtClaimType === 'custom'"
+                @click="jwtClaimType = 'custom'"
+              >
+                Custom Claims
+              </button>
+            </div>
           </div>
 
           <!-- Dynamic Lists -->
           <div v-if="jwtClaimType === 'scopes'" class="dynamic-list">
             <label class="form-label">Scopes</label>
             <div v-for="(_, idx) in jwtScopes" :key="idx" class="dynamic-list__row">
-              <input v-model="jwtScopes[idx]" class="form-input" placeholder="e.g., read:features" />
+              <input v-model="jwtScopes[idx]" class="form-input mono" placeholder="e.g., read:features" />
               <button type="button" class="icon-btn icon-btn--danger" @click="removeJwtScope(idx)" v-if="jwtScopes.length > 1">
-                <Minus :size="16" />
+                <X :size="16" />
               </button>
             </div>
-            <button type="button" class="btn btn--ghost btn--sm" @click="addJwtScope">
+            <button type="button" class="sfx-add" @click="addJwtScope">
               <Plus :size="16" /> Add Scope
             </button>
           </div>
@@ -406,12 +450,12 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
           <div v-else-if="jwtClaimType === 'roles'" class="dynamic-list">
             <label class="form-label">Roles</label>
             <div v-for="(_, idx) in jwtRoles" :key="idx" class="dynamic-list__row">
-              <input v-model="jwtRoles[idx]" class="form-input" placeholder="e.g., admin" />
+              <input v-model="jwtRoles[idx]" class="form-input mono" placeholder="e.g., admin" />
               <button type="button" class="icon-btn icon-btn--danger" @click="removeJwtRole(idx)" v-if="jwtRoles.length > 1">
-                <Minus :size="16" />
+                <X :size="16" />
               </button>
             </div>
-            <button type="button" class="btn btn--ghost btn--sm" @click="addJwtRole">
+            <button type="button" class="sfx-add" @click="addJwtRole">
               <Plus :size="16" /> Add Role
             </button>
           </div>
@@ -419,13 +463,13 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
           <div v-else class="dynamic-list">
             <label class="form-label">Custom Claims</label>
             <div v-for="(claim, idx) in jwtCustomClaims" :key="idx" class="dynamic-list__row">
-              <input v-model="claim.name" class="form-input" placeholder="Claim name" />
-              <input v-model="claim.value" class="form-input" placeholder="Claim value" />
+              <input v-model="claim.name" class="form-input mono" placeholder="Claim name" />
+              <input v-model="claim.value" class="form-input mono" placeholder="Claim value" />
               <button type="button" class="icon-btn icon-btn--danger" @click="removeJwtCustom(idx)" v-if="jwtCustomClaims.length > 1">
-                <Minus :size="16" />
+                <X :size="16" />
               </button>
             </div>
-            <button type="button" class="btn btn--ghost btn--sm" @click="addJwtCustom">
+            <button type="button" class="sfx-add" @click="addJwtCustom">
               <Plus :size="16" /> Add Claim
             </button>
           </div>
@@ -434,18 +478,42 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
         <div v-else-if="strategy === 'HTTPRequestFeatureStrategy'" class="strategy-config">
           <div class="form-group">
             <label class="form-label">Match Type</label>
-            <select v-model="httpType" class="form-input form-select">
-              <option value="header">HTTP Header</option>
-              <option value="requestBody">Request Body</option>
-              <option value="query">Query Parameter</option>
-            </select>
+            <div class="chips-row" role="group" aria-label="Match type">
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: httpType === 'header' }"
+                :aria-pressed="httpType === 'header'"
+                @click="httpType = 'header'"
+              >
+                HTTP Header
+              </button>
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: httpType === 'requestBody' }"
+                :aria-pressed="httpType === 'requestBody'"
+                @click="httpType = 'requestBody'"
+              >
+                Request Body
+              </button>
+              <button
+                type="button"
+                class="chip"
+                :class="{ sel: httpType === 'query' }"
+                :aria-pressed="httpType === 'query'"
+                @click="httpType = 'query'"
+              >
+                Query Parameter
+              </button>
+            </div>
           </div>
 
           <div class="form-group" v-if="httpType !== 'requestBody'">
             <label class="form-label">{{ httpType === 'header' ? 'Header' : 'Parameter' }} Name *</label>
             <input
               v-model="httpName"
-              class="form-input"
+              class="form-input mono"
               :class="{ 'form-input--error': errors.httpName }"
               :placeholder="httpType === 'header' ? 'X-Feature-Flag' : 'feature'"
             />
@@ -454,7 +522,7 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
             <label class="form-label">JSON Path *</label>
             <input
               v-model="httpPath"
-              class="form-input"
+              class="form-input mono"
               :class="{ 'form-input--error': errors.httpPath }"
               placeholder="$.user.role"
             />
@@ -463,7 +531,7 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
             <label class="form-label">Value *</label>
             <input
               v-model="httpValue"
-              class="form-input"
+              class="form-input mono"
               :class="{ 'form-input--error': errors.httpValue }"
               placeholder="Expected value"
             />
@@ -475,7 +543,7 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
             <label class="form-label">Cron Expression *</label>
             <input
               v-model="cronExpression"
-              class="form-input"
+              class="form-input mono"
               :class="{ 'form-input--error': errors.cron }"
               placeholder="0 0 * * MON-FRI"
             />
@@ -579,8 +647,7 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   box-shadow: none;
 }
 
@@ -720,4 +787,84 @@ function removeJwtCustom(idx: number) { jwtCustomClaims.value.splice(idx, 1) }
 }
 
 .btn--sm { padding: 6px 14px; font-size: 0.8rem; }
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip:hover {
+  border-color: var(--pri);
+  color: var(--pritx);
+}
+
+.chip.sel {
+  background: var(--pribg);
+  border-color: var(--pri);
+  color: var(--pritx);
+}
+
+.strategy-config {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sfx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--surf);
+}
+
+.sfx-t { font-weight: 500; color: var(--tx); }
+.sfx-s { font-size: 13px; color: var(--tx3); }
+.sfx-r { display: flex; align-items: center; gap: 10px; }
+.sfx-v { font-size: 14px; font-weight: 500; color: var(--tx2); }
+
+.sfx-add {
+  font: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.sfx-add:hover {
+  border-color: var(--pri);
+  color: var(--pritx);
+}
 </style>

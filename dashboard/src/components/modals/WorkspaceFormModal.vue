@@ -109,8 +109,7 @@ async function handleSubmit() {
 
 .form-input:focus {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .form-textarea {

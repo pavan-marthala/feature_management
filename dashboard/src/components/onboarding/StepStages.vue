@@ -3,11 +3,10 @@ import { ref, onMounted, computed } from 'vue'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { useEnvironmentStore } from '@/stores/environmentStore'
 import { workflowService } from '@/services/workflowService'
-import GlassCard from '@/components/ui/GlassCard.vue'
 import {
-  GitBranch, ArrowRight, Plus, X, Loader2, AlertCircle, Sparkles,
+  ArrowRight, Plus, Check, Loader2, AlertCircle, Sparkles,
 } from 'lucide-vue-next'
-import type { StageType, Stage } from '@/types'
+import type { StageType } from '@/types'
 import PipelineVisualization from '@/components/pipeline/PipelineVisualization.vue'
 
 const emit = defineEmits<{ next: [] }>()
@@ -22,12 +21,16 @@ function openEditType(stage: any) {
 }
 
 interface PipelineStage {
+  id?: string
+  etag?: number
   environmentId: string
   environmentName: string
   type: StageType
 }
 
 const pipeline = ref<PipelineStage[]>([])
+const savedStageIds = ref<Array<{ id: string; etag: number }>>([])
+const savedSignature = ref('')
 const saving = ref(false)
 const errorMsg = ref('')
 
@@ -37,10 +40,59 @@ const availableEnvs = computed(() =>
   ),
 )
 
+const currentSignature = computed(() =>
+  JSON.stringify(pipeline.value.map((s) => ({ environmentId: s.environmentId, type: s.type }))),
+)
+
+const isUnchangedSaved = computed(
+  () => savedStageIds.value.length > 0 && currentSignature.value === savedSignature.value,
+)
+
 const suggestedOrder = ['dev', 'staging', 'prod', 'qa', 'canary', 'preview']
 
 onMounted(async () => {
   await envStore.fetchEnvironments(0, 100)
+
+  let wfId = onboarding.createdWorkflowId
+  if (!wfId) {
+    try {
+      const wfs = await workflowService.getWorkflows(0, 1)
+      if (wfs.items?.[0]?.id) {
+        wfId = wfs.items[0].id
+        onboarding.setWorkflowId(wfId)
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (wfId) {
+    try {
+      const wf = await workflowService.getWorkflow(wfId)
+      if (wf?.stages?.length) {
+        const sorted = [...wf.stages].sort((a, b) => a.orderIndex - b.orderIndex)
+        pipeline.value = sorted.map((s) => ({
+          id: s.id,
+          etag: (s as any).etag ?? 0,
+          environmentId: s.environmentId,
+          environmentName:
+            s.environmentName ||
+            envStore.environments.find((e) => e.id === s.environmentId)?.name ||
+            'Unknown',
+          type: s.type,
+        }))
+        savedStageIds.value = sorted
+          .filter((s): s is typeof s & { id: string } => Boolean(s.id))
+          .map((s) => ({ id: s.id, etag: (s as any).etag ?? 0 }))
+        savedSignature.value = JSON.stringify(
+          pipeline.value.map((s) => ({ environmentId: s.environmentId, type: s.type })),
+        )
+        onboarding.setOnboardingStatus('STAGES_CREATED')
+      }
+    } catch {
+      // ignore
+    }
+  }
 })
 
 function addToPipeline(envId: string, envName: string) {
@@ -64,12 +116,6 @@ function applySuggestedOrder() {
   }))
 }
 
-function setStageType(index: number, type: StageType) {
-  if (pipeline.value[index]) {
-    pipeline.value[index].type = type
-  }
-}
-
 async function handleSave() {
   if (pipeline.value.length < 2) {
     errorMsg.value = 'Add at least 2 stages to your pipeline'
@@ -81,9 +127,21 @@ async function handleSave() {
     return
   }
 
+  // If stages match what is already saved on the backend, advance without duplicating
+  if (isUnchangedSaved.value) {
+    onboarding.setOnboardingStatus('STAGES_CREATED')
+    emit('next')
+    return
+  }
+
   saving.value = true
   errorMsg.value = ''
   try {
+    // Remove previously saved stages if the user modified the pipeline
+    for (const old of savedStageIds.value) {
+      await workflowService.deleteStage(wfId, old.id, old.etag)
+    }
+
     for (let i = 0; i < pipeline.value.length; i++) {
       const stage = pipeline.value[i]
       if (stage) {
@@ -105,264 +163,296 @@ async function handleSave() {
 </script>
 
 <template>
-  <div class="step-wf animate-fadeInUp">
-    <h2 class="step-wf__title">
-      <GitBranch :size="24" class="step-wf__title-icon" />
-      Design your promotion pipeline stages
-    </h2>
-    <p class="step-wf__desc">
+  <section class="step-stages">
+    <div class="eb">Step 4 of 7</div>
+    <h1 class="h1">Design your promotion pipeline stages</h1>
+    <p class="lead">
       Define the order features travel through environments.
       This controls how features get promoted from development to production.
     </p>
 
-    <!-- Suggested order button -->
-    <button
-      v-if="pipeline.length === 0 && envStore.environments.length >= 2"
-      class="suggest-btn animate-fadeInUp stagger-1"
-      @click="applySuggestedOrder"
-    >
-      <Sparkles :size="16" />
-      Use suggested order
-    </button>
-
-    <div class="step-wf__builder">
-      <!-- Available environments toolbar -->
-      <div class="builder-toolbar">
-        <div class="builder-toolbar__info">
-           <p class="step-wf__label">Add Stages to Pipeline</p>
-           <p class="builder-toolbar__hint">Click an environment to add it to the flow</p>
-        </div>
-        <div class="env-chips">
-          <button
-            v-for="env in availableEnvs"
-            :key="env.id"
-            class="env-chip"
-            @click="addToPipeline(env.id, env.name)"
-          >
-            <Plus :size="14" />
-            {{ env.name }}
-          </button>
-          <p v-if="availableEnvs.length === 0" class="env-chips__empty">All environments added</p>
-        </div>
+    <div class="stages-header">
+      <div>
+        <div class="stages-header__title">Add stages to pipeline</div>
+        <div class="stages-header__sub">Click an environment to add it as a stage</div>
       </div>
-
-      <!-- Pipeline visualization -->
-      <div class="step-wf__pipeline">
-        <div class="pipeline-header-row">
-           <p class="step-wf__label">Live Pipeline Orchestration</p>
-        </div>
-        <div v-if="pipeline.length === 0" class="pipeline-empty">
-          <p>Click environments above to build your pipeline</p>
-        </div>
-        <div v-else class="pipeline-orchestration">
-          <PipelineVisualization
-            :stages="(pipeline as any)"
-            mode="BUILDER"
-            @delete="removeFromPipeline(pipeline.findIndex(s => s.environmentId === $event.environmentId))"
-            @reorder="pipeline = ($event as any)"
-            @edit="openEditType"
-          />
-        </div>
-      </div>
+      <button
+        v-if="pipeline.length === 0 && envStore.environments.length >= 2"
+        type="button"
+        class="btn btn-s btn-sm"
+        @click="applySuggestedOrder"
+      >
+        <Sparkles :size="16" />
+        Use suggested order
+      </button>
     </div>
 
-    <div v-if="errorMsg" class="step-wf__error">
-      <AlertCircle :size="14" />
+    <div class="env-chips">
+      <button
+        v-for="env in availableEnvs"
+        :key="env.id"
+        type="button"
+        class="chip"
+        @click="addToPipeline(env.id, env.name)"
+      >
+        <Plus :size="14" :stroke-width="2.5" />
+        <span class="mono">{{ env.name }}</span>
+      </button>
+      <span v-if="availableEnvs.length === 0" class="all-added">
+        <Check :size="16" />
+        All environments added
+      </span>
+    </div>
+
+    <div class="lab lab-upper">Live pipeline</div>
+    <div class="cbg">
+      <div v-if="pipeline.length === 0" class="pipeline-empty">
+        Click environments above to build your pipeline
+      </div>
+      <PipelineVisualization
+        v-else
+        :stages="(pipeline as any)"
+        mode="BUILDER"
+        @delete="removeFromPipeline(pipeline.findIndex(s => s.environmentId === $event.environmentId))"
+        @reorder="pipeline = ($event as any)"
+        @edit="openEditType"
+      />
+    </div>
+    <p v-if="pipeline.length > 0" class="pipeline-hint">
+      Drag a stage to reorder. Use the pencil to cycle its promotion strategy: manual, automatic or scheduled.
+    </p>
+
+    <div v-if="errorMsg" class="err-msg">
+      <AlertCircle :size="16" />
       {{ errorMsg }}
     </div>
 
-    <button
-      class="btn btn--primary step-wf__cta"
-      :disabled="saving || pipeline.length < 2"
-      @click="handleSave"
-    >
-      <Loader2 v-if="saving" :size="16" class="spin" />
-      <template v-else>
-        Save Pipeline Stages & Continue
-        <ArrowRight :size="16" />
-      </template>
-    </button>
-    <p v-if="pipeline.length < 2" class="step-wf__req">Add at least 2 stages to continue</p>
-  </div>
+    <div class="brow">
+      <button
+        type="button"
+        class="btn btn-p"
+        :disabled="saving || pipeline.length < 2"
+        @click="handleSave"
+      >
+        <Loader2 v-if="saving" :size="18" class="spin" />
+        <template v-else>
+          {{ isUnchangedSaved ? 'Continue' : 'Save Pipeline Stages & Continue' }}
+          <ArrowRight :size="18" />
+        </template>
+      </button>
+    </div>
+    <p v-if="pipeline.length < 2" class="hint">Add at least 2 stages to continue</p>
+  </section>
 </template>
 
 <style scoped>
-.step-wf { max-width: 800px; }
-
-.step-wf__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: -0.02em;
+.eb {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ontx);
+  margin-bottom: 12px;
 }
 
-.step-wf__title-icon { color: var(--pri); }
-
-.step-wf__desc {
-  color: var(--tx2);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-top: 8px;
-}
-
-.suggest-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 1.25rem;
-  padding: 10px 20px;
-  background: var(--pribg);
-  border: 1px solid var(--bd2);
-  border-radius: var(--radius-md);
-  color: var(--pritx);
-  font-size: 0.85rem;
+.h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
   font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  letter-spacing: -0.03em;
+  color: var(--tx);
 }
 
-.suggest-btn:hover {
-  border-color: var(--pri);
-  transform: translateY(-1px);
+.lead {
+  margin: 0 0 32px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--tx2);
+  max-width: 60ch;
 }
 
-.step-wf__builder { margin-top: 2rem; }
-.builder-toolbar {
+.stages-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
-  padding: 1rem;
-  background: var(--surf);
-  border: 1px solid var(--bd);
-  border-radius: var(--radius-lg);
-  margin-bottom: 2rem;
-  gap: 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 16px;
 }
-.builder-toolbar__info { flex: 1; }
-.builder-toolbar__hint { font-size: 0.75rem; color: var(--tx3); margin-top: 2px; }
 
-.step-wf__label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--tx3);
-  margin-bottom: 0;
+.stages-header__title {
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.stages-header__sub {
+  font-size: 14px;
+  color: var(--tx2);
 }
 
 .env-chips {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 24px;
+  min-height: 34px;
 }
 
-.env-chip {
-  display: flex;
+.chip {
+  font: inherit;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bd2);
+  background: var(--surf);
+  color: var(--tx2);
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  background: var(--surf);
-  border: 1px solid var(--bd2);
-  border-radius: var(--radius-full);
-  color: var(--tx);
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all var(--transition-fast);
 }
 
-.env-chip:hover {
-  background: var(--pribg);
+.chip:hover {
   border-color: var(--pri);
   color: var(--pritx);
 }
 
-.env-chips__empty {
-  color: var(--tx3);
-  font-size: 0.8rem;
-  font-style: italic;
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* Pipeline */
-.step-wf__pipeline { margin-top: 1.5rem; }
+.all-added {
+  font-size: 14px;
+  color: var(--ontx);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tx2);
+  margin: 0 0 8px;
+  display: block;
+}
+
+.lab-upper {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.cbg {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bd2) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 24px 20px;
+}
 
 .pipeline-empty {
-  padding: 2rem;
+  border: 1.5px dashed var(--bd2);
+  border-radius: 12px;
+  padding: 40px 16px;
   text-align: center;
-  background: var(--surf);
-  border: 2px dashed var(--bd2);
-  border-radius: var(--radius-lg);
   color: var(--tx3);
-  font-size: 0.85rem;
+  background: var(--surf);
+  font-size: 14px;
 }
 
-.pipeline-orchestration {
-  padding-top: 1rem;
+.pipeline-hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--tx3);
 }
 
-.step-wf__error {
+.err-msg {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 1rem;
+  margin-top: 16px;
   color: var(--dtx);
-  font-size: 0.8rem;
+  font-size: 14px;
 }
 
-.step-wf__cta {
-  margin-top: 2rem;
-  padding: 12px 28px;
-  font-size: 0.9rem;
+.brow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
 }
 
-.step-wf__req {
-  margin-top: 6px;
-  font-size: 0.75rem;
+.hint {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 13px;
   color: var(--tx3);
 }
 
 .btn {
+  font: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 0 20px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  border: 1px solid transparent;
 }
 
-.btn--primary {
+.btn-sm {
+  height: 38px;
+  font-size: 14px;
+}
+
+.btn-p {
   background: var(--pri);
   color: var(--on-pri);
-  box-shadow: var(--shadow-sm);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn-p:hover:not(:disabled) {
   background: var(--prih);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
-.btn--primary:disabled {
+.btn-p:disabled {
   background: var(--bd);
   color: var(--tx3);
   cursor: not-allowed;
-  box-shadow: none;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
+.btn-s {
+  background: var(--surf);
+  color: var(--tx);
+  border-color: var(--bd2);
+}
 
-@media (max-width: 768px) {
-  .pipeline-flow { flex-direction: column; align-items: stretch; }
-  .pipeline-arrow { transform: rotate(90deg); justify-content: center; }
-  .pipeline-card { min-width: auto; }
+.btn-s:hover {
+  border-color: var(--pri);
+  color: var(--pritx);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .h1 {
+    font-size: 30px;
+  }
 }
 </style>

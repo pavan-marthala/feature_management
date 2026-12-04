@@ -71,8 +71,7 @@ function clear() {
 
 .search-input--focused {
   border-color: var(--pri);
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+  outline: none;
   background: var(--field);
 }
 

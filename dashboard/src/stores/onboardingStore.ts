@@ -113,38 +113,35 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   async function resolveStep() {
     if (completed.value) return
 
-    // 1. Check workflows (independent of workspace)
-    if (createdWorkflowId.value) {
-      // Workflow already tracked, skip API check
-      const currentIndex = STEP_ORDER.indexOf(currentStep.value)
-      const stagesSetupIndex = STEP_ORDER.indexOf('STAGES_SETUP')
-      if (currentIndex < stagesSetupIndex) {
-        currentStep.value = 'STAGES_SETUP'
-        onboardingStatus.value = 'WORKFLOW_CREATED'
-        persistState()
-      }
-      return
-    }
-
     try {
-      const wfResponse = await workflowService.getWorkflows(0, 1)
-      const hasWorkflows = (wfResponse.totalItems ?? 0) > 0
-      
+      const wfResponse = await workflowService.getWorkflows(0, 50)
+      const workflows = wfResponse.items ?? []
+      const hasWorkflows = workflows.length > 0
+
+      if (createdWorkflowId.value) {
+        const stillExists = workflows.some((w) => w.id === createdWorkflowId.value)
+        if (!stillExists) {
+          createdWorkflowId.value = workflows[0]?.id ?? null
+          if (!createdWorkflowId.value && currentStep.value === 'STAGES_SETUP') {
+            currentStep.value = 'WORKFLOW_SETUP'
+            onboardingStatus.value = createdEnvironmentIds.value.length > 0 ? 'ENV_CREATED' : 'NOT_STARTED'
+          }
+          persistState()
+        }
+      }
+
       if (hasWorkflows) {
+        if (!createdWorkflowId.value && workflows[0]?.id) {
+          createdWorkflowId.value = workflows[0].id
+        }
         const currentIndex = STEP_ORDER.indexOf(currentStep.value)
         const stagesSetupIndex = STEP_ORDER.indexOf('STAGES_SETUP')
-        
+
         if (currentIndex < stagesSetupIndex) {
           currentStep.value = 'STAGES_SETUP'
           onboardingStatus.value = 'WORKFLOW_CREATED'
-          persistState()
         }
-
-        const firstWorkflow = wfResponse.items?.[0]
-        if (firstWorkflow?.id) {
-          createdWorkflowId.value = firstWorkflow.id
-          persistState()
-        }
+        persistState()
       }
     } catch {
       // ignore
